@@ -13,6 +13,53 @@ MANIFEST = ROOT / ".github/release-please/manifest.json"
 METADATA = ROOT / "gradle/module-metadata.gradle"
 MATRICES = ROOT / ".github/workflows/reusable-module-matrices.yml"
 
+SEMVER = r"\d+\.\d+\.\d+(?:-[\w.]+)?(?:\+[-\w.]+)?"
+COORDINATE = re.compile(rf"dev\.quokkify:[a-z0-9-]+:{SEMVER}")
+BLOCK_START = "x-release-please-start-version"
+BLOCK_END = "x-release-please-end"
+GLOB_SUFFIX = "/**/README.md"
+
+
+def covered_by_extra_files(path: str, extra_files: list) -> bool:
+    for entry in extra_files:
+        if not isinstance(entry, dict) or entry.get("type") != "generic":
+            continue
+        pattern = entry.get("path", "")
+        if not entry.get("glob"):
+            if pattern == path:
+                return True
+        elif pattern.endswith(GLOB_SUFFIX):
+            prefix = pattern[: -len(GLOB_SUFFIX)] + "/"
+            if path.startswith(prefix) and path.endswith("/README.md"):
+                return True
+    return False
+
+
+def readme_version_errors(readmes: dict[str, str], version: str, extra_files: list) -> list[str]:
+    """Return one message per README coordinate Release Please would not keep current."""
+    errors = []
+    for path, content in sorted(readmes.items()):
+        if not COORDINATE.search(content):
+            continue
+        if not covered_by_extra_files(path, extra_files):
+            errors.append(f"{path}: not covered by extra-files in the Release Please config")
+        block_start = None
+        for number, line in enumerate(content.splitlines(), start=1):
+            if BLOCK_START in line:
+                block_start = number
+            elif BLOCK_END in line:
+                block_start = None
+            elif block_start is None:
+                for coordinate in COORDINATE.findall(line):
+                    errors.append(f"{path}:{number}: {coordinate} is outside a release-please block")
+            else:
+                for found in re.findall(SEMVER, line):
+                    if found != version:
+                        errors.append(f"{path}:{number}: found {found} in a release-please block, expected {version}")
+        if block_start is not None:
+            errors.append(f"{path}:{block_start}: unclosed release-please block")
+    return errors
+
 
 def main() -> None:
     config = json.loads(CONFIG.read_text())
