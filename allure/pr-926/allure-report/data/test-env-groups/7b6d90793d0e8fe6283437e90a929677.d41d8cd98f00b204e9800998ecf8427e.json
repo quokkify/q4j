@@ -1,0 +1,1 @@
+{"id":"7b6d90793d0e8fe6283437e90a929677.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.util.JsonConverterModuleDiscoveryTest.shouldSerializeWithTypeFieldWhenCustomModuleRegistered","name":"Verify serialization contains type discriminator when module discovery is enabled","status":"passed","testResultsByEnv":{"ubuntu-26-04":"c4a189cdd8490be73ad03a59e598a5aa"}}
