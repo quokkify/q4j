@@ -6,11 +6,15 @@ Parse raw HTML strings and extract elements by XPath — useful for validating H
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/html):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:html:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Usage
 

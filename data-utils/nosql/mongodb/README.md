@@ -6,12 +6,16 @@ MongoDB helpers for test automation on the official sync driver, with type-safe 
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/mongodb):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:mongodb:0.16.0")
     testAnnotationProcessor("io.github.openfeign.querydsl:querydsl-apt:7.7:general")
 }
 ```
+
+<!-- x-release-please-end -->
 
 The module brings `dev.quokkify:testng` (`AbstractSteps`) transitively; do not declare it separately.
 

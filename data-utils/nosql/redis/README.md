@@ -9,11 +9,15 @@ with a fluent verification API, configurable polling timeout, and Allure step re
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/redis):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:redis:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 The module brings `dev.quokkify:testng` (`AbstractSteps`) transitively; do not declare it separately.
 

@@ -4,11 +4,15 @@ Generates RS512-signed JWT tokens for use in test authentication flows.
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/jwt):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:jwt:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Environment variables
 

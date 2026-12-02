@@ -9,11 +9,15 @@ JSON schema validation, and Allure step reporting.
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/rest-assured):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:rest-assured:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 The module brings `dev.quokkify:testng` (`AbstractSteps`) transitively; do not declare it separately.
 

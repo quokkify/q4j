@@ -6,11 +6,15 @@ Parse XML classpath resources, input streams, and strings into typed Java object
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/jackson-xml):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:jackson-xml:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Usage
 

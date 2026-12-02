@@ -88,6 +88,15 @@ def main() -> None:
         if relative != "tools/release_contract.py"
     )
     assert "dev.quokkify:q4j-" not in tracked
+
+    readmes = {
+        relative: (ROOT / relative).read_text()
+        for relative in tracked_paths
+        if Path(relative).name == "README.md"
+    }
+    readme_errors = readme_version_errors(readmes, manifest["."], package.get("extra-files", []))
+    if readme_errors:
+        raise SystemExit("\n".join(readme_errors))
     print(f"release contract OK: {len(artifact_ids)} unique artifact IDs, {len(matrix_names)} matrix entries")
 
 

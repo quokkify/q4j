@@ -4,11 +4,15 @@ Manages SSH tunnels and executes remote shell commands over port-forwarded sessi
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/ssh):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:ssh:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Environment variables
 
