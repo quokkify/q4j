@@ -20,7 +20,7 @@
   - `{ "type": "generic", "path": "integrations/**/README.md", "glob": true }`
   - `{ "type": "generic", "path": "testng-extensions/README.md" }`
 - Marker lines, exactly: `<!-- x-release-please-start-version -->` and `<!-- x-release-please-end -->`, each on its own line outside the code fence, separated from the fence by one blank line.
-- A marker block contains only Q4J coordinates: the generic updater rewrites every semver-looking value inside it.
+- A marker block contains only Q4J coordinates, one per line: the generic updater rewrites the first semver-looking value on every line inside it.
 - `docs/publishing.md` and `CHANGELOG.md` are out of scope; their coordinates are historical examples.
 - The repository is public: no employer information, internal URLs, tokens, or machine paths in any committed file.
 - `prettier --check .` runs on `main`; format every changed `.md` and `.json` before committing.

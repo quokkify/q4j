@@ -84,8 +84,9 @@ dependencies {
 <!-- x-release-please-end -->
 ````
 
-The generic updater replaces every semver-looking value between the markers,
-so the block must contain only Q4J coordinates. READMEs mention other versions
+The generic updater rewrites the first semver-looking value on every line
+between the markers, so the block must contain only Q4J coordinates, one per
+line. READMEs mention other versions
 elsewhere (for example `0.6.0` in `integrations/selenide/README.md`); those
 stay outside the markers.
 

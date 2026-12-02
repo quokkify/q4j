@@ -39,9 +39,10 @@ def readme_version_errors(readmes: dict[str, str], version: str, extra_files: li
     """Return one message per README coordinate Release Please would not keep current."""
     errors = []
     for path, content in sorted(readmes.items()):
-        if not COORDINATE.search(content):
+        has_coordinate = COORDINATE.search(content) is not None
+        if not has_coordinate and BLOCK_START not in content:
             continue
-        if not covered_by_extra_files(path, extra_files):
+        if has_coordinate and not covered_by_extra_files(path, extra_files):
             errors.append(f"{path}: not covered by extra-files in the Release Please config")
         block_start = None
         for number, line in enumerate(content.splitlines(), start=1):
@@ -53,9 +54,12 @@ def readme_version_errors(readmes: dict[str, str], version: str, extra_files: li
                 for coordinate in COORDINATE.findall(line):
                     errors.append(f"{path}:{number}: {coordinate} is outside a release-please block")
             else:
-                for found in re.findall(SEMVER, line):
+                found_versions = re.findall(SEMVER, line)
+                for found in found_versions:
                     if found != version:
                         errors.append(f"{path}:{number}: found {found} in a release-please block, expected {version}")
+                if len(found_versions) > 1:
+                    errors.append(f"{path}:{number}: Release Please rewrites only the first version on a line")
         if block_start is not None:
             errors.append(f"{path}:{block_start}: unclosed release-please block")
     return errors

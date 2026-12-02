@@ -115,6 +115,24 @@ class ReadmeVersionErrorsTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("not covered by extra-files", errors[0])
 
+    def test_two_versions_on_one_line_in_block_fail(self):
+        line = 'implementation("dev.quokkify:core:0.16.0"); implementation("dev.quokkify:testng:0.16.0")'
+        errors = readme_version_errors({"common-utils/core/README.md": block(line)}, "0.16.0", EXTRA)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("only the first version on a line", errors[0])
+
+    def test_third_party_block_in_readme_without_coordinates_fails(self):
+        readmes = {"integrations/reportportal/README.md": block('implementation("org.assertj:assertj-core:3.27.3")')}
+        errors = readme_version_errors(readmes, "0.16.0", EXTRA)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("3.27.3", errors[0])
+
+    def test_unclosed_block_in_readme_without_coordinates_fails(self):
+        content = "# Module\n\n<!-- x-release-please-start-version -->\n\nSee the catalog.\n"
+        errors = readme_version_errors({"integrations/reportportal/README.md": content}, "0.16.0", EXTRA)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("unclosed", errors[0])
+
     def test_version_outside_block_is_ignored(self):
         content = block('implementation("dev.quokkify:core:0.16.0")') + "\nKept since the 0.6.0 release.\n"
         self.assertEqual(readme_version_errors({"common-utils/core/README.md": content}, "0.16.0", EXTRA), [])
