@@ -4,12 +4,16 @@
 
 ## Installation
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:tms-testng:0.16.0")
     testImplementation("dev.quokkify:testplanit:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 Register the common listener from [`tms-testng`](../tms/testng/README.md) in `src/test/resources/META-INF/services/org.testng.ITestNGListener`:
 

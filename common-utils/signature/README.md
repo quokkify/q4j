@@ -4,11 +4,15 @@ Provides RSA and HMAC signature generation plus AES encryption utilities for tes
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/crypto):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:crypto:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Environment variables
 

@@ -6,11 +6,15 @@ Jackson-based JSON utility with module auto-discovery, null handling control, ge
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/jackson-json):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:jackson-json:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Usage
 

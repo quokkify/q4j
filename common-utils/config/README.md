@@ -6,11 +6,15 @@ Type-safe Owner configuration backed by environment variables and classpath prop
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/config):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:config:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Initialization in BaseTest
 

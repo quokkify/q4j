@@ -9,20 +9,6 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Keep Q4J Maven Central coordinates in module documentation current",
-      "managerFilePatterns": [
-        "/^(?:common-utils|data-utils|integrations)/.+/README\\.md$/",
-        "/^testng-extensions/README\\.md$/"
-      ],
-      "matchStrings": [
-        "dev\\.quokkify:(?<depName>[a-z0-9-]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)"
-      ],
-      "datasourceTemplate": "maven",
-      "packageNameTemplate": "dev.quokkify:{{{depName}}}",
-      "registryUrlTemplate": "https://repo.maven.apache.org/maven2"
-    },
-    {
-      "customType": "regex",
       "description": "Keep the Selenium dynamic Chromium image tag current",
       "managerFilePatterns": [
         "/^tools/environment/assets/selenium-grid/config\\.toml$/"
@@ -60,20 +46,6 @@
     }
   ],
   "packageRules": [
-    {
-      "description": "Update all Q4J module documentation examples together and merge them without a stability wait or dashboard approval, as docs commits.",
-      "matchManagers": ["custom.regex"],
-      "matchDatasources": ["maven"],
-      "matchPackageNames": ["/^dev\\.quokkify:/"],
-      "groupName": "Q4J module documentation",
-      "groupSlug": "module-documentation",
-      "semanticCommitType": "docs",
-      "semanticCommitScope": "modules",
-      "minimumReleaseAge": null,
-      "dependencyDashboardApproval": false,
-      "prCreation": "immediate",
-      "automerge": true
-    },
     {
       "description": "Keep standalone-chromium on the custom Selenium regex manager only",
       "matchManagers": ["docker-compose"],

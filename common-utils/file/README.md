@@ -6,11 +6,15 @@ Classpath resource loading, file I/O utilities, and zip archive support for test
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/files):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:files:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Usage
 

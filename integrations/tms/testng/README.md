@@ -6,12 +6,16 @@ The single TestNG entry point, `TmsListener`, that reports results to the one co
 
 Add this module together with exactly one provider. For TestPlanIt:
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:tms-testng:0.16.0")
     testImplementation("dev.quokkify:testplanit:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 For TestRail, add only `dev.quokkify:testrail-testng`; it brings `tms-testng`.
 

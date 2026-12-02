@@ -7,6 +7,20 @@
       "release-type": "simple",
       "bump-minor-pre-major": true,
       "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "common-utils/**/README.md",
+          "glob": true
+        },
+        { "type": "generic", "path": "data-utils/**/README.md", "glob": true },
+        {
+          "type": "generic",
+          "path": "integrations/**/README.md",
+          "glob": true
+        },
+        { "type": "generic", "path": "testng-extensions/README.md" }
+      ],
       "changelog-sections": [
         {
           "type": "feat",

@@ -6,11 +6,15 @@ Test management system (TMS) provider contract, ticket sources and result model 
 
 The `testplanit` provider and the `jira-tms` ticket source depend on this module, so you rarely add it yourself. Add it directly when you implement a provider or a `TicketSource`:
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     implementation("dev.quokkify:tms-core:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 ## Provider contract
 

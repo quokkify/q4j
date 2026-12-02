@@ -6,11 +6,15 @@ TestNG extensions providing retry logic, group filtering, lifecycle listeners, a
 
 Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.quokkify/testng):
 
+<!-- x-release-please-start-version -->
+
 ```kotlin
 dependencies {
     testImplementation("dev.quokkify:testng:0.16.0")
 }
 ```
+
+<!-- x-release-please-end -->
 
 Steps modules (`dev.quokkify:sql`, `dev.quokkify:kafka`, `dev.quokkify:rest-assured`, ...) bring this module transitively. Declare it directly
 only when you use the listeners or annotations without a steps module.
