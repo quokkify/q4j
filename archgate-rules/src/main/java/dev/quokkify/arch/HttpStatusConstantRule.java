@@ -21,6 +21,7 @@ import dev.quokkify.archgate.api.UnableToVerifyError;
 import dev.quokkify.archgate.context.javaparser.JavaParserContext;
 
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.ImportDeclaration;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.PackageDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -33,7 +34,7 @@ import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.nodeTypes.NodeWithAnnotations;
 
 /**
- * Verifies that API tests pass HTTP status codes as {@code org.apache.http.HttpStatus} constants, such as
+ * Verifies that API tests pass HTTP status codes as {@code org.apache.hc.core5.http.HttpStatus} constants, such as
  * {@code HttpStatus.SC_OK}, never as number literals such as {@code 200}.
  *
  * <p>The compiler inlines {@code static final int} constants, so the bytecode of {@code HttpStatus.SC_OK} and
@@ -47,7 +48,11 @@ import com.github.javaparser.ast.nodeTypes.NodeWithAnnotations;
  * {@code verifyResponseStatusCode}, must not take an integer literal between 100 and 599 as a direct argument.
  *
  * <p>Register the rule in {@code META-INF/services/dev.quokkify.archgate.api.ArchitectureRule} of a module whose
- * tests use the REST Assured integration; its test runtime classpath then holds {@code org.apache.http.HttpStatus}.
+ * tests use the REST Assured integration; its test runtime classpath then holds
+ * {@code org.apache.hc.core5.http.HttpStatus}.
+ *
+ * <p>For one release the rule also logs a warning for each API test that still imports the Apache HttpClient 4
+ * class {@code org.apache.http.HttpStatus}. Such an import is not a violation.
  */
 public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContext> {
 
@@ -62,14 +67,17 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
   static final String MARKER_VARIABLE = "ARCHGATE_API_PACKAGE";
 
   private static final String DEFAULT_MARKER = "api";
-  private static final String HTTP_STATUS = "org.apache.http.HttpStatus";
+  private static final String HTTP_STATUS = "org.apache.hc.core5.http.HttpStatus";
+  // Temporary: the deprecation notice below is removed together with the httpcore 4 dependency of Q4J.
+  private static final String DEPRECATED_HTTP_STATUS = "org.apache.http.HttpStatus";
+  private static final System.Logger LOG = System.getLogger(HttpStatusConstantRule.class.getName());
   private static final Pattern STATUS_METHOD = Pattern.compile("(?i).*status(code)?");
   private static final String TEST_ANNOTATION = "Test";
   private static final String GROUPS = "groups";
   private static final int LOWEST_STATUS = 100;
   private static final int HIGHEST_STATUS = 599;
   private static final String EXPECTED_CONTRACT = """
-      API tests pass HTTP status codes as org.apache.http.HttpStatus constants, such as HttpStatus.SC_OK, never as \
+      API tests pass HTTP status codes as org.apache.hc.core5.http.HttpStatus constants, such as HttpStatus.SC_OK, never as \
       number literals: the constant names the expected outcome. Replace each literal with the constant shown.""";
 
   private final String marker;
@@ -120,6 +128,7 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
           verified. Set -D%s or %s to the marker of this project's API tests.\
           """.formatted(marker, marker, MARKER_PROPERTY, MARKER_VARIABLE));
     }
+    deprecatedImports(context, apiTests).forEach(notice -> LOG.log(System.Logger.Level.WARNING, notice));
     Map<Integer, String> constants = constants();
     List<String> violations = apiTests.stream()
         .flatMap(scope -> scope.findAll(MethodCallExpr.class).stream())
@@ -134,6 +143,37 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
         .map(finding -> finding.describe(constants))
         .toList();
     checkViolations(EXPECTED_CONTRACT, violations);
+  }
+
+  /**
+   * Lists the API tests that still import the Apache HttpClient 4 {@code HttpStatus}, one message per import.
+   * Temporary: removed together with the httpcore 4 dependency of Q4J.
+   */
+  List<String> deprecatedImports(JavaParserContext context) {
+    List<Node> apiTests = context.compilationUnits(Scope.TEST).stream().flatMap(this::apiTestsOf).toList();
+    return deprecatedImports(context, apiTests);
+  }
+
+  private static List<String> deprecatedImports(JavaParserContext context, List<Node> apiTests) {
+    return apiTests.stream()
+        .flatMap(apiTest -> apiTest.findCompilationUnit().stream())
+        .distinct()
+        .flatMap(unit -> unit.getImports().stream()
+            .filter(HttpStatusConstantRule::importsDeprecatedHttpStatus)
+            .map(declaration -> Map.entry(context.relativePath(unit),
+                declaration.getBegin().map(position -> position.line).orElse(0))))
+        .sorted(Map.Entry.<String, Integer>comparingByKey().thenComparing(Map.Entry.comparingByValue()))
+        .map(found -> "%s line %d: imports %s; replace with %s. Q4J drops its httpcore 4 dependency in the next release."
+            .formatted(found.getKey(), found.getValue(), DEPRECATED_HTTP_STATUS, HTTP_STATUS))
+        .toList();
+  }
+
+  private static boolean importsDeprecatedHttpStatus(ImportDeclaration declaration) {
+    String name = declaration.getNameAsString();
+    if (declaration.isStatic()) {
+      return name.equals(DEPRECATED_HTTP_STATUS) || name.startsWith(DEPRECATED_HTTP_STATUS + ".");
+    }
+    return !declaration.isAsterisk() && name.equals(DEPRECATED_HTTP_STATUS);
   }
 
   private Stream<Node> apiTestsOf(CompilationUnit unit) {
@@ -175,18 +215,31 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
   }
 
   /**
-   * Reads the constants reflectively, so a test classpath without httpcore fails as a run that cannot verify
+   * Reads the constants reflectively, so a test classpath without httpcore5 fails as a run that cannot verify
    * rather than as an error loading the rule. The alphabetically first name wins when two share a value.
    */
   private static Map<Integer, String> constants() {
+    return constants(HttpStatusConstantRule.class.getClassLoader());
+  }
+
+  /**
+   * Reads the constants through the given class loader. Temporary: for one release a classpath that holds only the
+   * Apache HttpClient 4 class, which has the same constant names, is still verified; the fallback is removed
+   * together with the httpcore 4 dependency of Q4J.
+   */
+  static Map<Integer, String> constants(ClassLoader loader) {
     Class<?> httpStatus;
     try {
-      httpStatus = Class.forName(HTTP_STATUS, false, HttpStatusConstantRule.class.getClassLoader());
+      httpStatus = Class.forName(HTTP_STATUS, false, loader);
     } catch (ClassNotFoundException | LinkageError missing) {
-      throw new UnableToVerifyError(
-          "%s is not on the test runtime classpath, so status literals cannot be mapped to constants."
-              .formatted(HTTP_STATUS),
-          missing);
+      try {
+        httpStatus = Class.forName(DEPRECATED_HTTP_STATUS, false, loader);
+      } catch (ClassNotFoundException | LinkageError alsoMissing) {
+        throw new UnableToVerifyError(
+            "%s is not on the test runtime classpath, so status literals cannot be mapped to constants."
+                .formatted(HTTP_STATUS),
+            missing);
+      }
     }
     Map<Integer, String> constants = new TreeMap<>();
     Arrays.stream(httpStatus.getFields())

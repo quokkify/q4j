@@ -8,6 +8,11 @@ dependencies {
 
     implementation libs.owner
     api libs.rest.assured
+    api libs.rest.assured.json.path
+    api libs.rest.assured.xml.path
+    api libs.rest.assured.http.client.apache5
+    // Deprecated: kept for one release so org.apache.http.HttpStatus imports keep compiling. Remove with the next release.
+    api libs.httpcore4
     api libs.json.schema.validator
     api libs.allure.rest.assured
 

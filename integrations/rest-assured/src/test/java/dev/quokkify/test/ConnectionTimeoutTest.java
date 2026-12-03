@@ -3,6 +3,7 @@ package dev.quokkify.test;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 
 import dev.quokkify.annotation.Sequential;
 import dev.quokkify.annotation.TestGroup;
@@ -50,13 +51,12 @@ public class ConnectionTimeoutTest {
   @Test(groups = "api", description = "Verify connection is closed when MAX_RESPONSE_TIME_SECONDS is exceeded")
   public void testConnectionClosedOnTimeout() {
     long startMs = System.currentTimeMillis();
-    try {
-      slowApiService.getResource("/test");
-      Assertions.fail("Expected socket timeout exception was not thrown");
-    } catch (Exception ignored) {
-    }
+    // Regression guard: the request must really be sent and time out; a failure before sending must not pass.
+    Assertions.assertThatThrownBy(() -> slowApiService.getResource("/test"))
+        .as("The request should fail with a socket timeout")
+        .hasStackTraceContaining(SocketTimeoutException.class.getSimpleName());
     Assertions.assertThat(System.currentTimeMillis() - startMs)
-        .as("Connection should be closed within 5 seconds")
-        .isLessThan(5_000L);
+        .as("Connection should be closed after the 1 second timeout and within 5 seconds")
+        .isBetween(900L, 5_000L);
   }
 }
