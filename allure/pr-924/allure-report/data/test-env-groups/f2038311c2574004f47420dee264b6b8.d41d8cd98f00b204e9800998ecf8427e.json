@@ -1,0 +1,1 @@
+{"id":"f2038311c2574004f47420dee264b6b8.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.model.JsonPojoTest.testSetAtNumericKeyOnExistingObject","name":"Verify set value by json pointer with numeric key on existing object","status":"passed","testResultsByEnv":{"ubuntu-26-04":"ad3e1b9f2f218a7bb89000c5a0ed677b"}}
