@@ -163,7 +163,7 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
             .map(declaration -> Map.entry(context.relativePath(unit),
                 declaration.getBegin().map(position -> position.line).orElse(0))))
         .sorted(Map.Entry.<String, Integer>comparingByKey().thenComparing(Map.Entry.comparingByValue()))
-        .map(found -> "%s line %d: imports %s; replace with %s. Q4J removes the HttpClient 4 class in the next release."
+        .map(found -> "%s line %d: imports %s; replace with %s. Q4J drops its httpcore 4 dependency in the next release."
             .formatted(found.getKey(), found.getValue(), DEPRECATED_HTTP_STATUS, HTTP_STATUS))
         .toList();
   }

@@ -145,7 +145,7 @@ the same; only the import changes:
 that imports it:
 
 ```text
-com/example/test/api/HealthTest.java line 3: imports org.apache.http.HttpStatus; replace with org.apache.hc.core5.http.HttpStatus. Q4J removes the HttpClient 4 class in the next release.
+com/example/test/api/HealthTest.java line 3: imports org.apache.http.HttpStatus; replace with org.apache.hc.core5.http.HttpStatus. Q4J drops its httpcore 4 dependency in the next release.
 ```
 
 The warning does not fail the gate. The next release removes both the dependency and the warning, and the old

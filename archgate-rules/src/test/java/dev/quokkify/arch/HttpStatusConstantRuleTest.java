@@ -102,7 +102,7 @@ public class HttpStatusConstantRuleTest {
     assertThat(deprecatedImportsOf("deprecated-import")).containsExactly(
         "dev/quokkify/sample/test/api/OldImportTest.java line 3: imports org.apache.http.HttpStatus; "
             + "replace with org.apache.hc.core5.http.HttpStatus. "
-            + "Q4J removes the HttpClient 4 class in the next release.");
+            + "Q4J drops its httpcore 4 dependency in the next release.");
   }
 
   @Test
