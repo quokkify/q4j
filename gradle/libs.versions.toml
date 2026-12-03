@@ -143,6 +143,7 @@ jjschema = { module = "com.github.reinert:jjschema", version.ref = "jjschema" }
 # Rest Assured
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 json-schema-validator = { module = "io.rest-assured:json-schema-validator", version.ref = "rest-assured" }
+rest-assured-http-client-apache5 = { module = "io.rest-assured:http-client-apache5", version.ref = "rest-assured" }
 # Selenide
 selenide = { module = "com.codeborne:selenide", version.ref = "selenide" }
 selenide-grid = { module = "com.codeborne:selenide-grid", version.ref = "selenide" }

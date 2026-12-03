@@ -93,6 +93,48 @@ public class HttpStatusConstantRuleTest {
     assertThat(rule.contextType()).isEqualTo(JavaParserContext.class);
   }
 
+  @Test
+  public void oldImportPassesAndIsWarned() {
+    assertThatCode(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-import")))
+        .doesNotThrowAnyException();
+    assertThat(deprecatedImportsOf("deprecated-import")).containsExactly(
+        "dev/quokkify/sample/test/api/OldImportTest.java line 3: imports org.apache.http.HttpStatus; "
+            + "replace with org.apache.hc.core5.http.HttpStatus. "
+            + "Q4J removes the HttpClient 4 class in the next release.");
+  }
+
+  @Test
+  public void staticImportOfOldClassIsWarned() {
+    assertThat(deprecatedImportsOf("deprecated-static")).hasSize(1)
+        .first().asString().contains("OldStaticImportTest.java line 3");
+  }
+
+  @Test
+  public void oldImportIsWarnedAlongsideViolations() {
+    assertThatThrownBy(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-violating")))
+        .isInstanceOf(ArchitectureViolation.class)
+        .hasMessageContaining("Violations (1)")
+        .hasMessageContaining("passes 200; use HttpStatus.SC_OK")
+        .hasMessageNotContaining("imports org.apache.http.HttpStatus");
+    assertThat(deprecatedImportsOf("deprecated-violating")).hasSize(1);
+  }
+
+  @Test
+  public void oldImportOutsideApiTestsIsIgnored() {
+    assertThatCode(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-unmarked")))
+        .doesNotThrowAnyException();
+    assertThat(deprecatedImportsOf("deprecated-unmarked")).isEmpty();
+  }
+
+  @Test
+  public void newImportIsNotWarned() {
+    assertThat(deprecatedImportsOf("compliant")).isEmpty();
+  }
+
+  private static List<String> deprecatedImportsOf(String fixture) {
+    return new HttpStatusConstantRule("api").deprecatedImports(contextFor(fixture));
+  }
+
   private static JavaParserContext contextFor(String fixture) {
     return new JavaParserContextProvider().create(FixtureLayout.testSources(ROOT_PACKAGE, List.of(sourceRoot(fixture))));
   }
