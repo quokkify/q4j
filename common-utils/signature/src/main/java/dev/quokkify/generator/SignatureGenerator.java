@@ -61,14 +61,6 @@ public final class SignatureGenerator {
   }
 
   /**
-   * Deprecated overload, kept for backward compatibility.
-   */
-  @Deprecated(since = "0.4.31")
-  public static String generateRsaSignature(String privateKey, String signatureData) {
-    return generateRsaSignature(privateKey, signatureData, SignatureAlgorithm.SHA256_WITH_RSA.value());
-  }
-
-  /**
    * Generate signature with provided private key and algorithm enum.
    */
   public static String generateSignature(PrivateKey privateKey, String signatureData, SignatureAlgorithm algorithm) {

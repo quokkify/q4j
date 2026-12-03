@@ -3,7 +3,7 @@ package dev.quokkify.test;
 import java.util.List;
 
 import dev.quokkify.annotation.Sequential;
-import dev.quokkify.persistence.PersistenceItem;
+import dev.quokkify.persistence.PersistenceConfigurationFactory;
 import dev.quokkify.provider.PersistenceItemProvider;
 import dev.quokkify.service.DatabaseService;
 
@@ -41,12 +41,11 @@ public class ConnectionProviderTest extends BaseDatabaseTest {
   }
 
   @TmsLink("SQL_DATABASE_CONNECTION_PROVIDER_ID_3")
-  @Test(description = "Check connection via PersistenceItem")
+  @Test(description = "Check connection via PersistenceConfigurationFactory")
   @Sequential
-  @SuppressWarnings("removal")
-  public void checkAgroalProviderViaPersistenceItem() {
-    PersistenceItem persistenceItem = new PersistenceItem("test", getH2Properties());
-    TestLogAppender appender = withLogging(() -> DatabaseService.getInstance().createSqlQuery(persistenceItem));
+  public void checkAgroalProviderViaPersistenceConfigurationFactory() {
+    HibernatePersistenceConfiguration configuration = PersistenceConfigurationFactory.create("test", getH2Properties());
+    TestLogAppender appender = withLogging(() -> DatabaseService.getInstance().createSqlQuery(configuration));
     Assertions.assertThat(appender.getCombinedLog())
         .as("Combined log should contain both lines")
         .contains(sequences);

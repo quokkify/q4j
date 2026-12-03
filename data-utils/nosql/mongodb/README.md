@@ -105,4 +105,20 @@ poll; for long polls prefer `factory.collection(User.class).find(...)` inside th
 
 ## Migrating from morphia-legacy
 
-See the [migration table](../morphia-legacy/README.md).
+The `dev.quokkify:morphia-legacy` module is removed. Replace its API as follows:
+
+| Morphia (legacy)                                                             | `dev.quokkify:mongodb`                                                                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `@dev.morphia.annotations.Entity`                                            | `@MongoDocument("name")` + `@QueryEntity`                                                         |
+| `@dev.morphia.annotations.Id`                                                | `@org.bson.codecs.pojo.annotations.BsonId`                                                        |
+| `@Property`                                                                  | `@BsonProperty`                                                                                   |
+| `@Embedded`                                                                  | `@QueryEmbeddable`                                                                                |
+| `implements MongoEntityInterface` / `extends Identity`                       | declare your own `@BsonId ObjectId id`                                                            |
+| `querydsl-apt:7.7:morphia` + `morphia-core`                                  | `querydsl-apt:7.7:general`                                                                        |
+| `dev.quokkify.steps` / `dev.quokkify.verification`                           | `dev.quokkify.mongodb.steps` / `dev.quokkify.mongodb.verification`                                |
+| `new NoSqlFactory(client, "db")` / `new NoSqlFactory(client, morphiaConfig)` | `new MongoFactory(client, "db")`                                                                  |
+| `getNoSqlFactory()`                                                          | keep your own `MongoFactory` reference                                                            |
+| `update(entity, List.of(UpdateOperators.set(f, v)))`                         | `update(entity, Updates.set(f, v))`                                                               |
+| `selectDsl(Class)` + Morphia `Filters`                                       | `selectQuery(QEntity)` or `factory.collection(T.class).find(com.mongodb.client.model.Filters...)` |
+| `selectQuery(EntityPath)` (Morphia)                                          | `selectQuery(EntityPath)`                                                                         |
+| `delete(entity)`: deletes all documents of the class                         | `delete(entity)`: deletes this document                                                           |

@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import dev.quokkify.annotation.Sequential;
-import dev.quokkify.annotation.SingleThread;
 import dev.quokkify.config.ConfigRegistry;
 import dev.quokkify.config.TestNGExtension;
 
@@ -311,30 +310,14 @@ public class SuiteListener implements IAlterSuiteListener, IInvokedMethodListene
 
   /**
    * Check is method should be executed in the sequential test.
-   * If method has {@link Sequential} annotation or the deprecated {@link SingleThread} annotation - return true.
+   * If method has {@link Sequential} annotation - return true.
    * Else - return false.
    *
    * @param method provided test method
    * @return method sequential status as {@link Boolean}
    */
-  @SuppressWarnings("removal")
   protected boolean isMethodSequential(Method method) {
-    return Objects.nonNull(method.getAnnotation(Sequential.class)) || isMethodSingleThread(method);
-  }
-
-  /**
-   * Check is method has {@link SingleThread} annotation.
-   * If method has the annotation - return true.
-   * Else if method has no the annotation - return false.
-   *
-   * @param method provided test method
-   * @return method single thread status as {@link Boolean}
-   * @deprecated override {@link #isMethodSequential(Method)} instead
-   */
-  @Deprecated(since = "0.16.0", forRemoval = true)
-  @SuppressWarnings("removal")
-  protected boolean isMethodSingleThread(Method method) {
-    return Objects.nonNull(method.getAnnotation(SingleThread.class));
+    return Objects.nonNull(method.getAnnotation(Sequential.class));
   }
 
   /**

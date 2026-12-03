@@ -208,21 +208,6 @@ jobs:
       run-tests: true
       profile: storage
 
-  data-utils-nosql-morphia-legacy:
-    name: morphia-legacy
-    needs: [detect-runner, build-common]
-    if: ${{ github.event_name != 'pull_request_target' }}
-    uses: ./.github/workflows/reusable-module-pipeline.yml
-    with:
-      runs-on: ${{ needs.detect-runner.outputs.runs_on }}
-      self-hosted: ${{ needs.detect-runner.outputs.is_self_hosted == 'true' }}
-      group: data
-      name: morphia-legacy
-      module: ":data-utils:nosql:morphia-legacy"
-      slug: data-utils-nosql-morphia-legacy
-      run-tests: true
-      profile: storage
-
   data-utils-nosql-redis:
     name: redis
     needs: [detect-runner, build-common]
@@ -605,7 +590,6 @@ jobs:
         data-utils-sql,
         data-utils-nosql,
         data-utils-nosql-mongodb,
-        data-utils-nosql-morphia-legacy,
         data-utils-nosql-redis,
         integrations-rest-assured,
         integrations-selenide,

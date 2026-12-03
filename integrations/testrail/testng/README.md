@@ -22,6 +22,6 @@ Case ids come from `@TmsLink` (repeatable). `TestRailTestFilterRules.needRunTest
 
 ## Migrating from the legacy listeners
 
-`TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` are `@Deprecated(forRemoval = true)` and become no-ops with a `WARN` while `TmsListener` is active. Replace the three listener lines with `dev.quokkify.tms.listeners.TmsListener`, switch the Jira ticket-source module to `jira-tms`, and move custom `TicketSource` implementations to `dev.quokkify.tms.tickets`.
+`TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` are removed. Replace the three listener lines with `dev.quokkify.tms.listeners.TmsListener`, switch the Jira ticket-source module to `jira-tms`, and move custom `TicketSource` implementations to `dev.quokkify.tms.tickets`.
 
 See the [Q4J module catalog](../../../README.md) for the complete list of modules and common setups.

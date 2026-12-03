@@ -113,12 +113,11 @@ dev.quokkify:<artifact>:<version>
 
 ### 🗄️ Data access
 
-| Artifact         | Purpose                                                                |
-| ---------------- | ---------------------------------------------------------------------- |
-| `sql`            | SQL, JPA, persistence, and database verification                       |
-| `morphia-legacy` | Deprecated Morphia helpers; use mongodb                                |
-| `mongodb`        | MongoDB helpers on the official driver with type-safe Querydsl queries |
-| `redis`          | Redis operations and verification                                      |
+| Artifact  | Purpose                                                                |
+| --------- | ---------------------------------------------------------------------- |
+| `sql`     | SQL, JPA, persistence, and database verification                       |
+| `mongodb` | MongoDB helpers on the official driver with type-safe Querydsl queries |
+| `redis`   | Redis operations and verification                                      |
 
 ### 🔌 Test integrations
 

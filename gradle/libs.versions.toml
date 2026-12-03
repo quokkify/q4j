@@ -24,7 +24,6 @@ classgraph = "5.0.2"
 archgate = "0.3.0"
 jjwt = "0.13.0"
 bouncy-castle = "1.87"
-morphia = "2.5.3"
 mongodb-driver = "5.15.0"
 redisson = "4.8.0"
 hibernate = "7.4.17.Final"
@@ -106,11 +105,8 @@ jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
 jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
 # Bouncy Castle
 bouncy-castle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncy-castle" }
-# Morphia
-morphia-core = { module = "dev.morphia.morphia:morphia-core", version.ref = "morphia" }
 # MongoDB Driver
 mongodb-driver-sync = { module = "org.mongodb:mongodb-driver-sync", version.ref = "mongodb-driver" }
-mongodb-driver-legacy = { module = "org.mongodb:mongodb-driver-legacy", version.ref = "mongodb-driver" }
 # Redisson
 redisson = { module = "org.redisson:redisson", version.ref = "redisson" }
 # Hibernate

@@ -177,4 +177,3 @@ public class UserTest extends BaseTest {
 | `CustomCasesInterceptor`                              | Filter test cases before execution                                                     |
 | `@TestGroup("name")`                                  | Tag a test method with a group name                                                    |
 | `@Sequential`                                         | Run the annotated test in the `Sequential` block, one test at a time                   |
-| `@SingleThread`                                       | Deprecated, use `@Sequential`                                                          |
