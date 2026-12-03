@@ -36,18 +36,20 @@
 No commit. This gates the approach.
 
 **Files:**
+
 - Temporary edit, reverted in this task: `archgate-rules/src/main/java/dev/quokkify/arch/PackageNamingRule.java`
 
 - [ ] **Step 1:** Check how modules get a logger: read `gradle/dependencies.gradle` and confirm `org.slf4j:slf4j-api` is on the `:archgate-rules` main classpath (`./gradlew :archgate-rules:dependencies --configuration compileClasspath | grep slf4j`). If it is not, the catalog alias `libs.slf4j.api` is added as `implementation` to `archgate-rules/build.gradle` in Task 2; note it.
 - [ ] **Step 2:** Add an SLF4J logger to `PackageNamingRule` and one `warn("archgate-visibility-probe")` at the start of `verify`.
 - [ ] **Step 3:** Run `./gradlew :common-utils:core:archgateCheck --rerun-tasks 2>&1 | grep -c archgate-visibility-probe`.
-  Expected: `1` or more.
+      Expected: `1` or more.
 - [ ] **Step 4:** `git checkout -- archgate-rules/src/main/java/dev/quokkify/arch/PackageNamingRule.java`; `git status --short` shows no tracked changes.
 - [ ] **Step 5:** If Step 3 printed `0`: stop. Report the command, its output, and which logging backend the gate task runs with. Do not continue to Task 2.
 
 ### Task 2: `HttpStatusConstantRule` on HttpClient 5 constants, with the deprecation warning
 
 **Files:**
+
 - Modify: `gradle/libs.versions.toml` (add `httpcore5` access for tests if not reachable through an existing alias; see Step 1)
 - Modify: `archgate-rules/build.gradle`
 - Modify: `archgate-rules/src/main/java/dev/quokkify/arch/HttpStatusConstantRule.java`
@@ -59,6 +61,7 @@ No commit. This gates the approach.
 - Create: `archgate-rules/src/test/resources/http-status-sources/deprecated-unmarked/dev/quokkify/sample/test/api/NewImportTest.java` and `.../deprecated-unmarked/dev/quokkify/sample/test/unit/OldImportUnitTest.java`
 
 **Interfaces:**
+
 - Produces: `static List<String> HttpStatusConstantRule.deprecatedImports(JavaParserContext context, List<Node> apiTests)` (package-private). Returns one message per old import found in the compilation units that hold an API test, sorted by path then line. Message format, exact:
   `"%s line %d: imports org.apache.http.HttpStatus; replace with org.apache.hc.core5.http.HttpStatus. Q4J removes the HttpClient 4 class in the next release."`
 - Produces: constant `HTTP_STATUS = "org.apache.hc.core5.http.HttpStatus"` and `DEPRECATED_HTTP_STATUS = "org.apache.http.HttpStatus"`.
@@ -111,7 +114,8 @@ public void newImportIsNotWarned() {
 }
 ```
 
-  If the suite has no test for a missing constants class, add `missingConstantsClassIsReportedByName` only if it can be done without a custom class loader; otherwise assert the text through the existing error-path test, if any, and leave it.
+If the suite has no test for a missing constants class, add `missingConstantsClassIsReportedByName` only if it can be done without a custom class loader; otherwise assert the text through the existing error-path test, if any, and leave it.
+
 - [ ] **Step 4:** Run `./gradlew :archgate-rules:test`. Expected: the new tests fail to compile (`deprecatedImports` undefined); after Step 1–2 alone the pre-existing tests are the ones that tell whether fixtures and classpath are right.
 - [ ] **Step 5: Implement.** In `HttpStatusConstantRule`:
   - set `HTTP_STATUS` and add `DEPRECATED_HTTP_STATUS` as in Interfaces;
@@ -127,11 +131,12 @@ git add gradle/libs.versions.toml archgate-rules
 git commit -m "feat(archgate-rules): map status literals to HttpClient 5 HttpStatus"
 ```
 
-  Body: one paragraph on the deprecation warning and the removal timing.
+Body: one paragraph on the deprecation warning and the removal timing.
 
 ### Task 3: `integrations/rest-assured` on REST Assured 7 with HttpClient 5
 
 **Files:**
+
 - Modify: `gradle/libs.versions.toml`
 - Modify: `integrations/rest-assured/build.gradle`
 - Modify: `integrations/rest-assured/src/main/java/dev/quokkify/filter/CustomExternalServiceLogFilter.java`
@@ -140,6 +145,7 @@ git commit -m "feat(archgate-rules): map status literals to HttpClient 5 HttpSta
 - Possibly modify, only when a failing test and a changelog line require it: `integrations/rest-assured/src/main/java/dev/quokkify/filter/ApiLogFilter.java`, `.../service/ApiService.java`
 
 **Interfaces:**
+
 - Consumes: Task 2's rule (this module's own gate runs `HttpStatusConstantRule`).
 - Produces: `dev.quokkify:rest-assured` exports, as `api`: `rest-assured`, `json-path-gpath`, `xml-path-gpath`, `http-client-apache5`, `httpcore` 4.
 
@@ -153,13 +159,14 @@ rest-assured-http-client-apache5 = { module = "io.rest-assured:http-client-apach
 httpcore4 = { module = "org.apache.httpcomponents:httpcore", version.ref = "httpcore4" }
 ```
 
-  (Skip the `http-client-apache5` alias if Task 2 added it.)
+(Skip the `http-client-apache5` alias if Task 2 added it.)
+
 - [ ] **Step 2: Build file.** In `integrations/rest-assured/build.gradle` add after `api libs.rest.assured`: `api libs.rest.assured.json.path`, `api libs.rest.assured.xml.path`, `api libs.rest.assured.http.client.apache5`, `api libs.httpcore4` with the same deprecation comment. Leave every other line as is.
 - [ ] **Step 3: Imports.** In the three Java files replace `import org.apache.http.HttpStatus;` with `import org.apache.hc.core5.http.HttpStatus;`.
 - [ ] **Step 4:** Run `./gradlew :integrations:rest-assured:compileJava :integrations:rest-assured:compileTestJava`.
-  Expected: BUILD SUCCESSFUL. If `ApiLogFilter` fails on `io.restassured.internal.print.RequestPrinter` / `ResponsePrinter`, adapt the call to the 7.0.0 signature (read the class in the resolved jar); do not redesign the filter.
+      Expected: BUILD SUCCESSFUL. If `ApiLogFilter` fails on `io.restassured.internal.print.RequestPrinter` / `ResponsePrinter`, adapt the call to the 7.0.0 signature (read the class in the resolved jar); do not redesign the filter.
 - [ ] **Step 5: Tests.** Find how the module's tests get their mock server (module README, `tools/environment/docker/docker-compose.yml` profile `mock`, and the CI job `rest-assured / Test`) and start what they need. Run `./gradlew :integrations:rest-assured:check`.
-  Expected: BUILD SUCCESSFUL, including `ConnectionTimeoutTest` and the module's `archgateCheck`.
+      Expected: BUILD SUCCESSFUL, including `ConnectionTimeoutTest` and the module's `archgateCheck`.
 - [ ] **Step 6: Failures.** For each failing test: quote the failing assertion, find the matching "Non-backward compatible change" line in the changelog, then fix the implementation, or update the expectation with that line in the commit body. If the failure is in `io.qameta.allure.restassured.AllureRestAssured`: stop and report with the stack trace.
 - [ ] **Step 7: Client check.** In the test output of Step 5, find REST Assured's one-time client line (INFO, `io.restassured` System.Logger) and confirm it names the Apache HttpClient 5 client. If the line is not printed at the configured log level, run one test with that logger at INFO. Record the line for the PR body. Note any SLF4J "no provider" warning for the PR body; do not add a dependency for it.
 - [ ] **Step 8: Deprecated-API rule.** Confirm `NoDeprecatedApiUsageRule` reported nothing new in Step 5's `archgateCheck` output.
@@ -170,11 +177,12 @@ git add gradle/libs.versions.toml integrations/rest-assured
 git commit -m "feat(rest-assured): run REST Assured 7 on Apache HttpClient 5"
 ```
 
-  Body, as the consumer release note: status constants move to `org.apache.hc.core5.http.HttpStatus`; `org.apache.http.HttpStatus` still compiles in this release, is reported by `HttpStatusConstantRule` as a warning, and is removed in the next one; requests now go through Apache HttpClient 5; each REST Assured 7 behaviour change that Step 6 touched, one line each.
+Body, as the consumer release note: status constants move to `org.apache.hc.core5.http.HttpStatus`; `org.apache.http.HttpStatus` still compiles in this release, is reported by `HttpStatusConstantRule` as a warning, and is removed in the next one; requests now go through Apache HttpClient 5; each REST Assured 7 behaviour change that Step 6 touched, one line each.
 
 ### Task 4: Documentation
 
 **Files:**
+
 - Modify: `integrations/rest-assured/README.md` (section "Architecture rule: HTTP status constants", around lines 94–127)
 - Modify: `archgate-rules/README.md` (rule table row and the paragraph about the test runtime classpath)
 

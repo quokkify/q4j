@@ -66,12 +66,12 @@ The ArchGate rules are documented in the
 
 All rules are in the package `dev.quokkify.arch`.
 
-| Rule                     | Backend    | Enforces                                                                                        |
-| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------- |
-| `HttpStatusConstantRule` | JavaParser | API tests pass `org.apache.http.HttpStatus` constants, not literals 100-599, to `*Status` calls |
-| `SerialVersionUidRule`   | ArchUnit   | a `serialVersionUID` field is `static final long`                                               |
-| `PackageNamingRule`      | ArchUnit   | package segments are lower case letters and digits, start with a letter, have no underscore     |
-| `NoInterfaceIPrefixRule` | ArchUnit   | interface names do not start with `I` followed by an upper-case letter                          |
+| Rule                     | Backend    | Enforces                                                                                                 |
+| ------------------------ | ---------- | -------------------------------------------------------------------------------------------------------- |
+| `HttpStatusConstantRule` | JavaParser | API tests pass `org.apache.hc.core5.http.HttpStatus` constants, not literals 100-599, to `*Status` calls |
+| `SerialVersionUidRule`   | ArchUnit   | a `serialVersionUID` field is `static final long`                                                        |
+| `PackageNamingRule`      | ArchUnit   | package segments are lower case letters and digits, start with a letter, have no underscore              |
+| `NoInterfaceIPrefixRule` | ArchUnit   | interface names do not start with `I` followed by an upper-case letter                                   |
 
 `HttpStatusConstantRule` is described in the [REST Assured module](../integrations/rest-assured/README.md#architecture-rule-http-status-constants).
 Register it only in modules whose tests use REST Assured and contain API tests: a module without API tests

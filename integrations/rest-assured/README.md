@@ -95,7 +95,7 @@ public class OrderApiVerification extends BaseApiVerification<OrderApiVerificati
 that use this module. It ships in [`dev.quokkify:archgate-rules`](../../archgate-rules/README.md), not in this
 module. In API tests it reports every call to a method whose name ends in `Status` or `StatusCode`, such as
 `verifyResponseStatusCode`, that passes an integer literal between 100 and 599 as a direct argument. The report names
-the `org.apache.http.HttpStatus` constant to use:
+the `org.apache.hc.core5.http.HttpStatus` constant to use:
 
 ```text
 com/example/test/api/HealthTest.java line 14: verifyResponseStatusCode(...) passes 200; use HttpStatus.SC_OK
@@ -124,8 +124,30 @@ dependencies {
 dev.quokkify.arch.HttpStatusConstantRule
 ```
 
-The test runtime classpath must hold `org.apache.http.HttpStatus`, which this module brings through REST Assured.
+The test runtime classpath must hold `org.apache.hc.core5.http.HttpStatus`, which this module brings through
+REST Assured's Apache HttpClient 5 module, `io.rest-assured:http-client-apache5`.
 Q4J registers the rule for its own API tests in this module, marked with `@Test(groups = "api")`.
+
+### Migrating from HttpClient 4 constants
+
+REST Assured 7 no longer depends on Apache HttpClient 4, so the constants now come from HttpClient 5. The names are
+the same; only the import changes:
+
+```diff
+-import org.apache.http.HttpStatus;
++import org.apache.hc.core5.http.HttpStatus;
+```
+
+`org.apache.http.HttpStatus` is deprecated in Q4J. It still compiles in this release, because this module keeps
+`org.apache.httpcomponents:httpcore` as a dependency, and `HttpStatusConstantRule` logs a warning for each API test
+that imports it:
+
+```text
+com/example/test/api/HealthTest.java line 3: imports org.apache.http.HttpStatus; replace with org.apache.hc.core5.http.HttpStatus. Q4J removes the HttpClient 4 class in the next release.
+```
+
+The warning does not fail the gate. The next release removes both the dependency and the warning, and the old
+import stops compiling.
 
 ---
 
