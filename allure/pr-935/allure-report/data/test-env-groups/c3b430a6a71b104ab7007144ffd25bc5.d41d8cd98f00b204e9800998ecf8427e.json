@@ -1,0 +1,1 @@
+{"id":"c3b430a6a71b104ab7007144ffd25bc5.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.model.JsonPojoTest.testSetAtRootPointerThrows","name":"Verify set value by root json pointer is rejected","status":"passed","testResultsByEnv":{"ubuntu-26-04":"96b245c56e9f849fd25957be2e99c704"}}
