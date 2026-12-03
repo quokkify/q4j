@@ -102,8 +102,6 @@ Entities implementing `SqlEntityInterface` are discovered in any package; add mo
 
 Running `:data-utils:sql:test` locally needs PostgreSQL: `docker compose -f tools/environment/docker/docker-compose.yml -f tools/environment/docker/docker-compose.local.yml --profile sql up -d`.
 
-> `PersistenceItem` and `PersistenceItemProvider.getPersistenceItem` are deprecated for removal; use the `PersistenceConfiguration` variants above.
-
 > **Alternative** (without Owner): pass values directly via `System.getenv("SQL_DATABASE_URL")`, etc.
 
 ### BaseTest wiring

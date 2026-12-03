@@ -29,8 +29,7 @@ public final class PersistenceConfigurationFactory {
   }
 
   /**
-   * Create a configuration with exactly the given entity classes and no classpath scan. Replaces overriding
-   * {@code PersistenceItem.getManagedClassNames()}.
+   * Create a configuration with exactly the given entity classes and no classpath scan.
    *
    * @param name          persistence unit name
    * @param properties    persistence properties

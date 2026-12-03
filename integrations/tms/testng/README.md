@@ -72,7 +72,7 @@ Excluded methods that are disabled, or that have a ticket comment from a `Ticket
 
 ## Migrating from TestRail listeners
 
-- Replace `TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` with `dev.quokkify.tms.listeners.TmsListener`. The legacy listeners are `@Deprecated(forRemoval = true)` and become no-ops with a `WARN` while `TmsListener` is active.
+- Replace `TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` with `dev.quokkify.tms.listeners.TmsListener`. The legacy listeners are removed.
 - Switch the Jira ticket-source module to `jira-tms`, and move custom `TicketSource` implementations to the `dev.quokkify.tms.tickets` package.
 - Annotations stay as they are. Under `TmsListener`, tests without `@TmsLink` run but are not reported; previously `TestRailInterceptor` skipped them.
 
