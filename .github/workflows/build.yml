@@ -36,13 +36,13 @@ jobs:
 
       - name: 🔨Prepare Java/Gradle
         id: setup-java-gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           java-version: "21"
           dependency-cache-mode: warm
 
       - name: 📥 Resolve all Gradle dependencies
-        uses: quokkify/ci-kit/actions/gradle-retry@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: ${{ steps.setup-java-gradle.outputs.resolve-dependencies-command }}
 
@@ -64,13 +64,13 @@ jobs:
       - name: 🔨Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🧱 Build (check, no tests)
-        uses: quokkify/ci-kit/actions/gradle-retry@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: "./gradlew ${{ matrix.module }}:check -x ${{ matrix.module }}:test --warning-mode all --console=plain"
 
@@ -110,13 +110,13 @@ jobs:
       - name: 🔨Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🧱 Build (check, no tests)
-        uses: quokkify/ci-kit/actions/gradle-retry@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: "./gradlew ${{ matrix.module }}:check -x ${{ matrix.module }}:test --warning-mode all --console=plain"
 
@@ -156,13 +156,13 @@ jobs:
       - name: 🔨Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🧱 Build (check, no tests)
-        uses: quokkify/ci-kit/actions/gradle-retry@a1faa3fe1278fa217e16b132a2740bb1b47a9c4a # main after ci-kit#625 (unreleased)
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
         with:
           command: "./gradlew ${{ matrix.module }}:check -x ${{ matrix.module }}:test --warning-mode all --console=plain"
 
