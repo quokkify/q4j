@@ -1,0 +1,1 @@
+{"id":"3155d55d92701c7e13431a3989f21d21.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.arch.MainOnlyDeprecatedApiUsageTest.deprecatedCallInMainClassesIsReportedWithoutTests","name":"deprecatedCallInMainClassesIsReportedWithoutTests","status":"passed","testResultsByEnv":{"ubuntu-26-04":"7186f7b392f61c6cd765b73c6ff4e370"}}
