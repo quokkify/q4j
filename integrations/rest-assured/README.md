@@ -126,6 +126,8 @@ dev.quokkify.arch.HttpStatusConstantRule
 
 The test runtime classpath must hold `org.apache.hc.core5.http.HttpStatus`, which this module brings through
 REST Assured's Apache HttpClient 5 module, `io.rest-assured:http-client-apache5`.
+A project that uses REST Assured without this module gets the class by adding `io.rest-assured:http-client-apache5`
+itself. For one release the rule also accepts a classpath that holds only `org.apache.http.HttpStatus`.
 Q4J registers the rule for its own API tests in this module, marked with `@Test(groups = "api")`.
 
 ### Migrating from HttpClient 4 constants

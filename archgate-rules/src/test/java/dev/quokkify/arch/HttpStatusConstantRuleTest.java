@@ -1,6 +1,8 @@
 package dev.quokkify.arch;
 
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -129,6 +131,27 @@ public class HttpStatusConstantRuleTest {
   @Test
   public void newImportIsNotWarned() {
     assertThat(deprecatedImportsOf("compliant")).isEmpty();
+  }
+
+  @Test
+  public void constantsFallBackToHttpClient4ClassDuringTheTransition() throws Exception {
+    try (URLClassLoader httpClient4Only = new URLClassLoader(new URL[] {jarOf("org.apache.http.HttpStatus")},
+        ClassLoader.getPlatformClassLoader())) {
+      assertThat(HttpStatusConstantRule.constants(httpClient4Only)).containsEntry(200, "SC_OK");
+    }
+  }
+
+  @Test
+  public void missingConstantsClassIsReportedByName() throws Exception {
+    try (URLClassLoader empty = new URLClassLoader(new URL[0], ClassLoader.getPlatformClassLoader())) {
+      assertThatThrownBy(() -> HttpStatusConstantRule.constants(empty))
+          .isInstanceOf(UnableToVerifyError.class)
+          .hasMessageContaining("org.apache.hc.core5.http.HttpStatus");
+    }
+  }
+
+  private static URL jarOf(String className) throws ClassNotFoundException {
+    return Class.forName(className).getProtectionDomain().getCodeSource().getLocation();
   }
 
   private static List<String> deprecatedImportsOf(String fixture) {

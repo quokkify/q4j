@@ -9,6 +9,8 @@ dependencies {
     // HttpStatusConstantRule maps literals to org.apache.hc.core5.http.HttpStatus, which REST Assured's
     // Apache HttpClient 5 module brings at runtime.
     testRuntimeOnly libs.rest.assured.http.client.apache5
+    // Temporary: the rule falls back to the HttpClient 4 class for one release; removed with that fallback.
+    testRuntimeOnly libs.httpcore4
 }
 
 tasks.named('jar') {

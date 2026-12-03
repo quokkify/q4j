@@ -219,14 +219,27 @@ public class HttpStatusConstantRule implements ArchitectureRule<JavaParserContex
    * rather than as an error loading the rule. The alphabetically first name wins when two share a value.
    */
   private static Map<Integer, String> constants() {
+    return constants(HttpStatusConstantRule.class.getClassLoader());
+  }
+
+  /**
+   * Reads the constants through the given class loader. Temporary: for one release a classpath that holds only the
+   * Apache HttpClient 4 class, which has the same constant names, is still verified; the fallback is removed
+   * together with the httpcore 4 dependency of Q4J.
+   */
+  static Map<Integer, String> constants(ClassLoader loader) {
     Class<?> httpStatus;
     try {
-      httpStatus = Class.forName(HTTP_STATUS, false, HttpStatusConstantRule.class.getClassLoader());
+      httpStatus = Class.forName(HTTP_STATUS, false, loader);
     } catch (ClassNotFoundException | LinkageError missing) {
-      throw new UnableToVerifyError(
-          "%s is not on the test runtime classpath, so status literals cannot be mapped to constants."
-              .formatted(HTTP_STATUS),
-          missing);
+      try {
+        httpStatus = Class.forName(DEPRECATED_HTTP_STATUS, false, loader);
+      } catch (ClassNotFoundException | LinkageError alsoMissing) {
+        throw new UnableToVerifyError(
+            "%s is not on the test runtime classpath, so status literals cannot be mapped to constants."
+                .formatted(HTTP_STATUS),
+            missing);
+      }
     }
     Map<Integer, String> constants = new TreeMap<>();
     Arrays.stream(httpStatus.getFields())
