@@ -39,7 +39,9 @@ kafka = "4.4.0"
 rabbitmq = "5.38.0"
 reportportal = "5.4.3"
 jjschema = "1.16"
-rest-assured = "6.3.0"
+rest-assured = "7.0.0"
+# Deprecated: kept for one release so org.apache.http.HttpStatus imports keep compiling. Remove with the next release.
+httpcore4 = "4.4.16"
 selenide = "7.19.3"
 feign = "13.19"
 tyrus = "2.2.2"
@@ -143,6 +145,11 @@ jjschema = { module = "com.github.reinert:jjschema", version.ref = "jjschema" }
 # Rest Assured
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 json-schema-validator = { module = "io.rest-assured:json-schema-validator", version.ref = "rest-assured" }
+rest-assured-json-path = { module = "io.rest-assured:json-path-gpath", version.ref = "rest-assured" }
+rest-assured-xml-path = { module = "io.rest-assured:xml-path-gpath", version.ref = "rest-assured" }
+rest-assured-http-client-apache5 = { module = "io.rest-assured:http-client-apache5", version.ref = "rest-assured" }
+# Deprecated: kept for one release so org.apache.http.HttpStatus imports keep compiling. Remove with the next release.
+httpcore4 = { module = "org.apache.httpcomponents:httpcore", version.ref = "httpcore4" }
 # Selenide
 selenide = { module = "com.codeborne:selenide", version.ref = "selenide" }
 selenide-grid = { module = "com.codeborne:selenide-grid", version.ref = "selenide" }

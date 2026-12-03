@@ -11,6 +11,7 @@ import dev.quokkify.filter.CustomApiTestLogFilter;
 import dev.quokkify.model.FileParams;
 
 import io.qameta.allure.restassured.AllureRestAssured;
+import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.config.HttpClientConfig;
@@ -39,7 +40,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse post(RequestSpecification requestSpecification, String path) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .when()
         .post(path)
         .then()
@@ -55,7 +56,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse post(RequestSpecification requestSpecification, String path, String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .body(body)
         .when()
@@ -75,7 +76,7 @@ public class ApiService {
    */
   protected ValidatableResponse post(RequestSpecification requestSpecification, String path,
                                      Map<String, String> headers, String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .headers(headers)
         .body(body)
@@ -96,7 +97,7 @@ public class ApiService {
    */
   protected ValidatableResponse postWithQueryParams(RequestSpecification requestSpecification, String path,
                                                     Map<String, String> queryParameters, String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParams(queryParameters)
         .body(body)
@@ -116,7 +117,7 @@ public class ApiService {
    */
   protected ValidatableResponse postWithQueryParams(RequestSpecification requestSpecification, String path,
                                                     Map<String, String> queryParameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParams(queryParameters)
         .when()
@@ -133,7 +134,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse postWithQueryParams(RequestSpecification requestSpecification, String queryParameter) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParam(queryParameter)
         .when()
@@ -152,7 +153,7 @@ public class ApiService {
    */
   protected ValidatableResponse postWithQueryParams(RequestSpecification requestSpecification, String queryParameter,
                                                     String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParam(queryParameter)
         .body(body)
@@ -171,7 +172,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse postForm(RequestSpecification requestSpecification, UriMethod method, String path) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .param(METHOD, method.lowerCase())
         .when()
@@ -190,7 +191,7 @@ public class ApiService {
    */
   protected ValidatableResponse postForm(RequestSpecification requestSpecification, String path,
                                          Map<String, ?> parameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .params(parameters)
         .when()
@@ -210,7 +211,7 @@ public class ApiService {
    */
   protected ValidatableResponse postForm(RequestSpecification requestSpecification, UriMethod method, String path,
                                          Map<String, ?> parameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .param(METHOD, method.lowerCase())
         .params(parameters)
@@ -231,7 +232,7 @@ public class ApiService {
    */
   protected ValidatableResponse postFormWithQueryParams(RequestSpecification requestSpecification, UriMethod method,
                                                         String path, Map<String, ?> queryParameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .param(METHOD, method.lowerCase())
         .queryParams(queryParameters)
@@ -251,7 +252,7 @@ public class ApiService {
    */
   protected ValidatableResponse postFile(RequestSpecification requestSpecification, String path,
                                          FileParams fileParams) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .params(fileParams.getParameters())
         .when()
@@ -269,7 +270,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse get(RequestSpecification requestSpecification, String path) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .when()
         .get(path)
         .then()
@@ -284,7 +285,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse get(RequestSpecification requestSpecification, Map<String, ?> queryParameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParams(queryParameters)
         .when()
@@ -303,7 +304,7 @@ public class ApiService {
    */
   protected ValidatableResponse get(RequestSpecification requestSpecification, String path,
                                     Map<String, ?> queryParameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .queryParams(queryParameters)
         .when()
@@ -321,7 +322,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse patch(RequestSpecification requestSpecification, String path, String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .body(body)
         .when()
@@ -338,7 +339,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse delete(RequestSpecification requestSpecification, String path) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .when()
         .delete(path)
         .then()
@@ -354,7 +355,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse put(RequestSpecification requestSpecification, String path, String body) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .body(body)
         .when()
@@ -372,7 +373,7 @@ public class ApiService {
    * @return response as {@link ValidatableResponse}
    */
   protected ValidatableResponse put(RequestSpecification requestSpecification, String path, Map<String, ?> parameters) {
-    return requestSpecification
+    return sendable(requestSpecification)
         .given()
         .params(parameters)
         .when()
@@ -390,6 +391,17 @@ public class ApiService {
    */
   protected RequestSpecification getRequestSpecification(String uri, ContentType contentType) {
     return getRequestSpecification(uri, contentType, List.of(new CustomApiTestLogFilter(), new AllureRestAssured()));
+  }
+
+  /**
+   * Wraps the specification so that it can send a request. Since REST Assured 7 a specification built by
+   * {@link RequestSpecBuilder} cannot send a request itself.
+   *
+   * @param requestSpecification request specification, built or already sendable
+   * @return specification that can send a request
+   */
+  private static RequestSpecification sendable(RequestSpecification requestSpecification) {
+    return RestAssured.given().spec(requestSpecification);
   }
 
   /**

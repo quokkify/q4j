@@ -1,6 +1,6 @@
 package dev.quokkify.sample.test.api;
 
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.testng.annotations.Test;
 
 public class LiteralStatusTest {

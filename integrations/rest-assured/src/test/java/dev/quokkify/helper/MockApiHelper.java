@@ -7,7 +7,7 @@ import dev.quokkify.util.JsonConverter;
 
 import io.restassured.response.ValidatableResponse;
 import org.apache.commons.lang3.RandomStringUtils;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 
 public class MockApiHelper {
 

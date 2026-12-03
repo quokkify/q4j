@@ -1,6 +1,8 @@
 package dev.quokkify.arch;
 
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -91,6 +93,69 @@ public class HttpStatusConstantRuleTest {
     assertThat(rule.severity()).isEqualTo(Severity.ERROR);
     assertThat(rule.scopes()).isEqualTo(Set.of(Scope.TEST));
     assertThat(rule.contextType()).isEqualTo(JavaParserContext.class);
+  }
+
+  @Test
+  public void oldImportPassesAndIsWarned() {
+    assertThatCode(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-import")))
+        .doesNotThrowAnyException();
+    assertThat(deprecatedImportsOf("deprecated-import")).containsExactly(
+        "dev/quokkify/sample/test/api/OldImportTest.java line 3: imports org.apache.http.HttpStatus; "
+            + "replace with org.apache.hc.core5.http.HttpStatus. "
+            + "Q4J drops its httpcore 4 dependency in the next release.");
+  }
+
+  @Test
+  public void staticImportOfOldClassIsWarned() {
+    assertThat(deprecatedImportsOf("deprecated-static")).hasSize(1)
+        .first().asString().contains("OldStaticImportTest.java line 3");
+  }
+
+  @Test
+  public void oldImportIsWarnedAlongsideViolations() {
+    assertThatThrownBy(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-violating")))
+        .isInstanceOf(ArchitectureViolation.class)
+        .hasMessageContaining("Violations (1)")
+        .hasMessageContaining("passes 200; use HttpStatus.SC_OK")
+        .hasMessageNotContaining("imports org.apache.http.HttpStatus");
+    assertThat(deprecatedImportsOf("deprecated-violating")).hasSize(1);
+  }
+
+  @Test
+  public void oldImportOutsideApiTestsIsIgnored() {
+    assertThatCode(() -> new HttpStatusConstantRule("api").verify(contextFor("deprecated-unmarked")))
+        .doesNotThrowAnyException();
+    assertThat(deprecatedImportsOf("deprecated-unmarked")).isEmpty();
+  }
+
+  @Test
+  public void newImportIsNotWarned() {
+    assertThat(deprecatedImportsOf("compliant")).isEmpty();
+  }
+
+  @Test
+  public void constantsFallBackToHttpClient4ClassDuringTheTransition() throws Exception {
+    try (URLClassLoader httpClient4Only = new URLClassLoader(new URL[] {jarOf("org.apache.http.HttpStatus")},
+        ClassLoader.getPlatformClassLoader())) {
+      assertThat(HttpStatusConstantRule.constants(httpClient4Only)).containsEntry(200, "SC_OK");
+    }
+  }
+
+  @Test
+  public void missingConstantsClassIsReportedByName() throws Exception {
+    try (URLClassLoader empty = new URLClassLoader(new URL[0], ClassLoader.getPlatformClassLoader())) {
+      assertThatThrownBy(() -> HttpStatusConstantRule.constants(empty))
+          .isInstanceOf(UnableToVerifyError.class)
+          .hasMessageContaining("org.apache.hc.core5.http.HttpStatus");
+    }
+  }
+
+  private static URL jarOf(String className) throws ClassNotFoundException {
+    return Class.forName(className).getProtectionDomain().getCodeSource().getLocation();
+  }
+
+  private static List<String> deprecatedImportsOf(String fixture) {
+    return new HttpStatusConstantRule("api").deprecatedImports(contextFor(fixture));
   }
 
   private static JavaParserContext contextFor(String fixture) {
