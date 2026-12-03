@@ -16,7 +16,7 @@ import dev.quokkify.step.CatFactApiSteps;
 
 import io.qameta.allure.TmsLink;
 import io.restassured.response.ValidatableResponse;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.hamcrest.MatcherAssert;
