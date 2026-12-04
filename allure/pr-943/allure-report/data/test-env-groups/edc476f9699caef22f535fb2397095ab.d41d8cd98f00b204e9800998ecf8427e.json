@@ -1,1 +1,1 @@
-{"id":"edc476f9699caef22f535fb2397095ab.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableSnapshotTest.hiddenCellReadsEmptyInBothApis","name":"hiddenCellReadsEmptyInBothApis","status":"passed","testResultsByEnv":{"ubuntu-26-04":"d6251e1d68ed810a79ff67422b5f27d0"}}
+{"id":"edc476f9699caef22f535fb2397095ab.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableSnapshotTest.hiddenCellReadsEmptyInBothApis","name":"hiddenCellReadsEmptyInBothApis","status":"passed","testResultsByEnv":{"ubuntu-26-04":"2c87178e0d1def03ca0d46e0fa17074b"}}
