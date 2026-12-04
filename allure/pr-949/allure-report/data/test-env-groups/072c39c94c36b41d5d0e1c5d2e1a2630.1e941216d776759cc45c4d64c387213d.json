@@ -1,0 +1,1 @@
+{"id":"072c39c94c36b41d5d0e1c5d2e1a2630.1e941216d776759cc45c4d64c387213d","fullName":"dev.quokkify.test.CustomExternalServiceLogFilterTest.filter_withErrorStatus_callsProcessFilter","name":"Filter logs request/response when status code is 400 or above","status":"passed","testResultsByEnv":{"ubuntu-26-04":"e8e08a7c6b7690ceb5482e0d109f55f8"}}
