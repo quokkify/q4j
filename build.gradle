@@ -10,7 +10,7 @@ buildscript {
 plugins {
     id 'checkstyle'
     id 'java-platform'
-    id 'com.github.spotbugs' version '6.5.13'
+    id 'com.github.spotbugs' version '6.5.15'
     id 'com.vanniktech.maven.publish' version '0.37.0' apply false
     alias(libs.plugins.archgate) apply false
 }
