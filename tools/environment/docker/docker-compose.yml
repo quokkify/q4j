@@ -5,13 +5,13 @@ services:
 
   selenium-hub:
     profiles: [web]
-    image: selenium/hub:4.53.0-20261120@sha256:1407e7290f4f8c63c44decf81c62a10fd6995e783789151c0ff2c08c55b07ed4
+    image: selenium/hub:4.54.0-20261124@sha256:9c8f6814537cdbd9d75e7c6efad52518fd3a7aade76cc760aaeeaf85c7ecb888
     environment:
       SE_SUB_PATH: /wd/hub
 
   selenium-node-docker:
     profiles: [web]
-    image: selenium/node-docker:4.53.0-20261120@sha256:26b4413c4c2c6fd71a747278aa6570d8954ea59b7d83173caf7566ea5c5f88ba
+    image: selenium/node-docker:4.54.0-20261124@sha256:cdd8ba3178ada40248acec62a4dcc94fc183c8640dbc5a5daa1e20ee8e7c889c
     depends_on:
       - selenium-hub
       - docker-socket-proxy
