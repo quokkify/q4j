@@ -1,1 +1,1 @@
-{"id":"58ae5c996385e3e0811ad53e444a2873.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TmsLinksTest.classLinkWhenMethodHasNone","name":"Class link is used when the method has none","status":"passed","testResultsByEnv":{"ubuntu-26-04":"988cdc7edebde04e3b272f3bd8f7ef0f"}}
+{"id":"58ae5c996385e3e0811ad53e444a2873.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TmsLinksTest.classLinkWhenMethodHasNone","name":"Class link is used when the method has none","status":"passed","testResultsByEnv":{"ubuntu-26-04":"339bab8da7429edccef9f79c2881ce17"}}
