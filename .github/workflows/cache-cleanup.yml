@@ -6,11 +6,17 @@ name: "Clean up pull request caches"
 on:
   pull_request_target:
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: Number of the closed pull request whose caches to delete.
+        required: true
+        type: string
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pull-request }}
   cancel-in-progress: false
 
 jobs:
@@ -25,9 +31,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          CACHE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+          PULL_REQUEST: ${{ github.event.pull_request.number || inputs.pull-request }}
         run: |
           set -euo pipefail
+          [[ "$PULL_REQUEST" =~ ^[0-9]+$ ]] || { echo "Not a pull request number: $PULL_REQUEST" >&2; exit 2; }
+          CACHE_REF="refs/pull/$PULL_REQUEST/merge"
           deleted=0
           failed=0
           while IFS= read -r id; do
