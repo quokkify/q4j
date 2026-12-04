@@ -1,0 +1,1 @@
+{"id":"8d193610fd0d4c9b7f29bdc234abaf71.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.converter.XmlConverterModuleDiscoveryTest.shouldSerializeWithTypeFieldWhenCustomModuleRegistered","name":"Verify XML serialization contains type discriminator when module discovery is enabled","status":"passed","testResultsByEnv":{"ubuntu-26-04":"85f1012d410f67591d665a70ef4be7f2"}}
