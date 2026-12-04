@@ -1,1 +1,1 @@
-{"id":"2c0e8eb8f16830d208debfd56c193d1b.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.elements.table.TableColumnXpathTest.rejectsDescendantCellsXpath","name":"rejectsDescendantCellsXpath","status":"passed","testResultsByEnv":{"ubuntu-26-04":"ac27d25813db90f6ca710771bcdb80bf"}}
+{"id":"2c0e8eb8f16830d208debfd56c193d1b.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.elements.table.TableColumnXpathTest.rejectsDescendantCellsXpath","name":"rejectsDescendantCellsXpath","status":"passed","testResultsByEnv":{"ubuntu-26-04":"c4492c31ef9fb43a0c959421d18048ac"}}
