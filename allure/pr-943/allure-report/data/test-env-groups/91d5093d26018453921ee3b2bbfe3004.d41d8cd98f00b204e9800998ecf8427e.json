@@ -1,1 +1,1 @@
-{"id":"91d5093d26018453921ee3b2bbfe3004.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableSnapshotTest.snapshotMakesNoPerRowDriverCalls","name":"snapshotMakesNoPerRowDriverCalls","status":"passed","testResultsByEnv":{"ubuntu-26-04":"261d44ba814922dcf1b9f46a4b1d735a"}}
+{"id":"91d5093d26018453921ee3b2bbfe3004.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableSnapshotTest.snapshotMakesNoPerRowDriverCalls","name":"snapshotMakesNoPerRowDriverCalls","status":"passed","testResultsByEnv":{"ubuntu-26-04":"c28e88d2a694cda73d72070aebfe8300"}}
