@@ -1,0 +1,42 @@
+name: "Clean up pull request caches"
+
+# A pull request's caches are readable only by that pull request, so they are dead weight once it is closed.
+# Deleting them keeps the repository under the Actions cache quota. Runs with the base repository's token and
+# checks out nothing, so it is safe for pull requests from forks.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  delete-caches:
+    name: Delete caches of the closed pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: 🧹 Delete caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CACHE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          set -euo pipefail
+          deleted=0
+          failed=0
+          while IFS= read -r id; do
+            [[ -n "$id" ]] || continue
+            if gh cache delete "$id"; then
+              deleted=$((deleted + 1))
+            else
+              failed=$((failed + 1))
+            fi
+          done < <(gh cache list --ref "$CACHE_REF" --limit 100 --json id --jq '.[].id')
+          echo "Deleted $deleted cache entries of $CACHE_REF; $failed could not be deleted."
+          [[ "$failed" -eq 0 ]]

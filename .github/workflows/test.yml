@@ -46,9 +46,35 @@ jobs:
         with:
           prettier_options: --check .
 
+  warm-gradle-cache:
+    name: Warm Gradle dependency cache
+    needs: detect-runner
+    runs-on: ${{ fromJson(needs.detect-runner.outputs.runs_on) }}
+    if: ${{ github.event_name != 'pull_request_target' }}
+    permissions:
+      contents: read
+    env:
+      CI: "true"
+    steps:
+      - name: 🔨Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: 🔨Prepare Java/Gradle
+        id: setup-java-gradle
+        uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          java-version: "21"
+          dependency-cache-mode: warm
+          dependency-cache-save: always
+
+      - name: 📥 Resolve all Gradle dependencies
+        uses: quokkify/ci-kit/actions/gradle-retry@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
+        with:
+          command: ${{ steps.setup-java-gradle.outputs.resolve-dependencies-command }}
+
   build-common:
     name: "${{ matrix.name }} / Build"
-    needs: [detect-runner, module-matrices, check-formatting]
+    needs: [detect-runner, module-matrices, check-formatting, warm-gradle-cache]
     runs-on: ${{ fromJson(needs.detect-runner.outputs.runs_on) }}
     if: ${{ github.event_name != 'pull_request_target' }}
     permissions:
@@ -587,6 +613,7 @@ jobs:
     name: Tests pipeline complete
     needs:
       [
+        warm-gradle-cache,
         build-common,
         test-common,
         data-utils-sql,
