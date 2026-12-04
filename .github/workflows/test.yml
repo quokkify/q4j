@@ -499,10 +499,10 @@ jobs:
   #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
   #
   #     - name: 🔨Prepare Java/Gradle
-  #       uses: quokkify/ci-kit/actions/setup-java-gradle@d86cef931989f108ae3d4c17ae9356f5088e2ba3 # v4.3.7
+  #       uses: quokkify/ci-kit/actions/setup-java-gradle@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
   #
   #     - name: 🟢 Start Infra with health lifecycle
-  #       uses: quokkify/ci-kit/actions/compose-up@d86cef931989f108ae3d4c17ae9356f5088e2ba3 # v4.3.7
+  #       uses: quokkify/ci-kit/actions/compose-up@5dfe365ece51f6dc33599e4b6ca2e321b0c3f3a4 # v4.4.0
   #       with:
   #         compose-files: |
   #           tools/environment/docker/docker-compose.yml
