@@ -1,5 +1,80 @@
 # Changelog
 
+## [0.17.0](https://github.com/quokkify/q4j/compare/v0.16.0...v0.17.0) (2026-12-04)
+
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** ⚠️ 1 breaking · 1 new · 1 fixed · 43 internal
+
+### ⚠️ Breaking changes
+
+> [!WARNING]
+> **q4j:** remove the APIs deprecated in earlier releases — Every API that earlier releases marked as deprecated is removed: the `morphia-legacy` module, `PersistenceItem`, the three legacy TestRail listeners, `@SingleThread`, `HtmlCustomAttribute` and the two-argument `generateRsaSignature`. Replace them as listed under Migration before upgrading. ([#934](https://github.com/quokkify/q4j/pull/934))
+>
+> 1. Replace `dev.quokkify:morphia-legacy` with `dev.quokkify:mongodb`; the API mapping is in the "Migrating from morphia-legacy" table of the `mongodb` module README.
+> 2. Replace `new PersistenceItem(name, properties)` with `PersistenceConfigurationFactory.create(name, properties)`, `PersistenceItemProvider.getPersistenceItem(stage)` with `getPersistenceConfiguration(stage)`, and pass the configuration to `DatabaseService.createSqlQuery(..)`. To fix the entity classes, use the `PersistenceConfigurationFactory.create` overload that takes them instead of overriding `getManagedClassNames()`.
+> 3. Replace `TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` with `dev.quokkify.tms.listeners.TmsListener`.
+> 4. Replace `@SingleThread` with `@Sequential`; if you override `SuiteListener.isMethodSingleThread`, override `isMethodSequential` instead.
+> 5. Replace `SignatureGenerator.generateRsaSignature(key, data)` with `generateRsaSignature(key, data, SignatureAlgorithm.SHA256_WITH_RSA)`.
+> 6. Remove any use of `HtmlCustomAttribute`; it held only `ITEM = "item"`.
+
+### ✨ New
+
+- **rest-assured:** run on REST Assured 7 with Apache HttpClient 5 — Q4J REST Assured now runs on REST Assured 7 and sends requests through Apache HttpClient 5. Import HTTP status constants from `org.apache.hc.core5.http.HttpStatus`; the HttpClient 4 class still compiles in this release, `HttpStatusConstantRule` warns about it, and the next release drops it. ([#928](https://github.com/quokkify/q4j/pull/928))
+
+  > **Migration**
+  >
+  > 1. Replace `import org.apache.http.HttpStatus;` with `import org.apache.hc.core5.http.HttpStatus;`. The constant names are the same.
+  > 2. If you catch Apache HttpClient 4 exception types for timeouts, catch `java.net.SocketTimeoutException` instead: a connect timeout now throws `ConnectionTimeoutException` and a read timeout `ResponseTimeoutException`, both of which extend it.
+  > 3. If you set `RestAssured.baseURI`, filters or config statically and build specifications with `RequestSpecBuilder`, note that the builder no longer copies the static settings when it is created; they are applied when the specification is used.
+  > 4. If you use `HttpStatusConstantRule` without `dev.quokkify:rest-assured`, add `io.rest-assured:http-client-apache5` to the test runtime classpath before the next release.
+
+### 🐛 Fixed
+
+- **selenide:** retry table checks when the table is re-rendered — `Table.shouldSatisfy()`, `shouldHave(TableCondition)` and `snapshot()` no longer fail with `InvalidSelectorException: Invalid selector` when the table is re-rendered (its root element replaced) while they read it; they read the new table and keep waiting as documented. 🤖 Generated with [Claude Code](https://claude.com/claude-code) ([#906](https://github.com/quokkify/q4j/pull/906))
+
+<details><summary>Internal changes (43 PRs)</summary>
+
+**Dependencies**
+
+- archgate 0.2.1 → 0.3.0 ([#918](https://github.com/quokkify/q4j/pull/918))
+- checkstyle 14.4.0 → 14.5.0 ([#954](https://github.com/quokkify/q4j/pull/954))
+- com.rabbitmq:amqp-client 5.37.1 → 5.38.0 ([#914](https://github.com/quokkify/q4j/pull/914))
+- docker 29.9-dind → 29.10-dind ([#902](https://github.com/quokkify/q4j/pull/902), [#931](https://github.com/quokkify/q4j/pull/931))
+- ghcr.io/testplanit/testplanit-selfhost v1.2.0 → v1.2.15 ([#900](https://github.com/quokkify/q4j/pull/900), [#922](https://github.com/quokkify/q4j/pull/922))
+- gradle 9.9.1 → 9.9.3 ([#901](https://github.com/quokkify/q4j/pull/901), [#925](https://github.com/quokkify/q4j/pull/925))
+- io.atlassian.fugue:fugue 7.0.3 → 7.0.4 ([#946](https://github.com/quokkify/q4j/pull/946))
+- io.github.openfeign:feign-core, io.github.openfeign:feign-jackson, io.github.openfeign:feign-okhttp 13.18 → 13.19 ([#929](https://github.com/quokkify/q4j/pull/929))
+- mockserver/mockserver 9.2.0 → 9.4.0 ([#898](https://github.com/quokkify/q4j/pull/898), [#924](https://github.com/quokkify/q4j/pull/924))
+- mongo 1444add → b0c835c ([#911](https://github.com/quokkify/q4j/pull/911))
+- net.datafaker:datafaker 2.7.0 → 3.0.0 · major ([#927](https://github.com/quokkify/q4j/pull/927))
+- nginx 1.31.8 → 1.31.10 ([#916](https://github.com/quokkify/q4j/pull/916), [#937](https://github.com/quokkify/q4j/pull/937))
+- opensearchproject/opensearch 3.9.0 → 3.10.1 ([#913](https://github.com/quokkify/q4j/pull/913), [#936](https://github.com/quokkify/q4j/pull/936))
+- org.awaitility:awaitility 4.3.0 → 4.4.0 ([#943](https://github.com/quokkify/q4j/pull/943))
+- org.hibernate.orm:hibernate-agroal, org.hibernate.orm:hibernate-core 7.4.16.Final → 7.4.17.Final ([#917](https://github.com/quokkify/q4j/pull/917))
+- org.mockito:mockito-core 5.24.0 → 5.25.0 ([#944](https://github.com/quokkify/q4j/pull/944))
+- org.mongodb:mongodb-driver-legacy, org.mongodb:mongodb-driver-sync 5.14.0 → 5.15.0 ([#919](https://github.com/quokkify/q4j/pull/919))
+- org.postgresql:postgresql 42.7.14 → 42.7.15 ([#947](https://github.com/quokkify/q4j/pull/947))
+- postgres 18-alpine → 19-alpine · major ([#909](https://github.com/quokkify/q4j/pull/909), [#932](https://github.com/quokkify/q4j/pull/932), [#933](https://github.com/quokkify/q4j/pull/933))
+- rabbitmq 4.4.0-management → 4.4.1-management ([#912](https://github.com/quokkify/q4j/pull/912))
+- selenide 7.19.1 → 7.19.3 ([#907](https://github.com/quokkify/q4j/pull/907), [#923](https://github.com/quokkify/q4j/pull/923))
+- selenium/hub, selenium/node-docker 4.52.0-20261101 → 4.54.0-20261124 ([#908](https://github.com/quokkify/q4j/pull/908), [#942](https://github.com/quokkify/q4j/pull/942))
+- selenium/standalone-chromium 156.0-20261101 → 156.0-20261124 ([#908](https://github.com/quokkify/q4j/pull/908), [#942](https://github.com/quokkify/q4j/pull/942))
+- traefik aa942a0 → a6c0194 ([#920](https://github.com/quokkify/q4j/pull/920))
+- valkey/valkey bf09d58 → 3ad5a21 ([#921](https://github.com/quokkify/q4j/pull/921))
+- zookeeper bbf6783 → 23f7fe5 ([#888](https://github.com/quokkify/q4j/pull/888))
+
+**Maintenance**
+
+- **modules:** update q4j module documentation to v0.16.0 ([#915](https://github.com/quokkify/q4j/pull/915))
+- **q4j:** allow deleting a closed pull request's caches by hand ([#950](https://github.com/quokkify/q4j/pull/950))
+- **q4j:** download a changed dependency once per pull request run ([#949](https://github.com/quokkify/q4j/pull/949))
+- **q4j:** restore one complete Gradle cache in every job ([#938](https://github.com/quokkify/q4j/pull/938))
+- **release:** update module README versions through release-please ([#926](https://github.com/quokkify/q4j/pull/926))
+- **renovate:** adopt the supply-chain hardening and stack grouping presets ([#910](https://github.com/quokkify/q4j/pull/910))
+- **template:** update shared project template ([#899](https://github.com/quokkify/q4j/pull/899), [#939](https://github.com/quokkify/q4j/pull/939))
+
+</details>
+
 ## [0.16.0](https://github.com/quokkify/q4j/compare/v0.15.0...v0.16.0) (2026-11-20)
 
 <!-- project-toolkit:release-notes v2 -->
