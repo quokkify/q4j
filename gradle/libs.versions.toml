@@ -124,7 +124,7 @@ querydsl-apt = { module = "io.github.openfeign.querydsl:querydsl-apt", version.r
 querydsl-mongodb = { module = "io.github.openfeign.querydsl:querydsl-mongodb", version.ref = "querydsl" }
 # H2
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
-postgresql = { module = "org.postgresql:postgresql", version = "42.7.14" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.15" }
 # Jira REST Client
 jira-rest-client-core = { module = "com.atlassian.jira:jira-rest-java-client-core", version.ref = "jira-rest-client" }
 jira-rest-client-api = { module = "com.atlassian.jira:jira-rest-java-client-api", version.ref = "jira-rest-client" }
