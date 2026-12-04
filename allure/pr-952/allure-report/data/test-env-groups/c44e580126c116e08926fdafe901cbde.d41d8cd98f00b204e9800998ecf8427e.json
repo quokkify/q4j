@@ -1,0 +1,1 @@
+{"id":"c44e580126c116e08926fdafe901cbde.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.elements.table.TableSnapshotSoftAssertTest.snapshotFailsInsteadOfReturningNullWhenRootCheckDidNotRun","name":"snapshotFailsInsteadOfReturningNullWhenRootCheckDidNotRun","status":"passed","testResultsByEnv":{"ubuntu-26-04":"75d9279e35749633477d505a38467739"}}

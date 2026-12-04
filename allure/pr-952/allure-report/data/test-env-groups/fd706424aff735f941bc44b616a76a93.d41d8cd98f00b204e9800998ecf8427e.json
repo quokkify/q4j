@@ -1,0 +1,1 @@
+{"id":"fd706424aff735f941bc44b616a76a93.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.model.JsonPojoTest.testRemoveAtMissingPathIsNoOp","name":"Verify remove node by missing json pointer is no-op","status":"passed","testResultsByEnv":{"ubuntu-26-04":"fc1fa6487ebfb004d4eb143d0631b8e9"}}
