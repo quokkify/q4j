@@ -1,0 +1,1 @@
+{"id":"a8891dfc30e776e116e3f51dab186e55.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.model.JsonPojoTest.testAsJsonArrayWrapsSinglePojo","name":"Verify instance json array serialization wraps underlying json","status":"passed","testResultsByEnv":{"ubuntu-26-04":"284bb39165dad3f27f63dd3bc9e37a5e"}}
