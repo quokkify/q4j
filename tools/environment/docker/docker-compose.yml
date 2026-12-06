@@ -252,7 +252,7 @@ services:
 
   reportportal-ui:
     profiles: [reporting]
-    image: reportportal/service-ui:6.0.0@sha256:85dd589c23addffbd4cae0d1fbcfe66af511c41023fb0c6e7ec0375e474b97f3
+    image: reportportal/service-ui:6.0.0@sha256:d7d042c4f025f613b77abf55d0443595955233f01c57e2d035f937d280ec4761
     environment:
       RP_SERVER_PORT: "8080"
     healthcheck:
@@ -278,7 +278,7 @@ services:
 
   reportportal-jobs:
     profiles: [reporting]
-    image: reportportal/service-jobs:6.0.0@sha256:004a855f1ef0bcda221111f541ecd4417410209a03018755badc762cd583f674
+    image: reportportal/service-jobs:6.0.0@sha256:0a5c1f83e23305db4d117118d7db3e4f5509842629af6e553d07d92c1e6d25bc
     depends_on:
       reportportal-rabbitmq:
         condition: service_healthy
@@ -350,7 +350,7 @@ services:
 
   reportportal-api:
     profiles: [reporting]
-    image: reportportal/service-api:5.15.6@sha256:073981492e191aeb4c069ec6546b8b806eec4702015730528a8cd55cdb1e4513
+    image: reportportal/service-api:5.15.7@sha256:0f1c5652a584b32154b69dfdec1bdf6efe46c879717702741affa8b8cc15a280
     depends_on:
       reportportal-rabbitmq:
         condition: service_healthy
@@ -419,7 +419,7 @@ services:
 
   reportportal-uat:
     profiles: [reporting]
-    image: reportportal/service-authorization:5.15.2@sha256:ba5e19462975fed8fa7a387388a8a838af4f90e1dcd2a560d7493eba776a28d3
+    image: reportportal/service-authorization:5.15.3@sha256:1a4492e33f0a4995a53a42cb34ce96b48e3a858b7b86871bc106c5f9bb5d9e5f
     depends_on:
       reportportal-postgres:
         condition: service_healthy
