@@ -13,7 +13,7 @@ Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.qu
 
 ```kotlin
 dependencies {
-    testImplementation("dev.quokkify:redis:0.16.0")
+    testImplementation("dev.quokkify:redis:0.17.0")
 }
 ```
 
