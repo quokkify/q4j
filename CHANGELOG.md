@@ -2,69 +2,83 @@
 
 ## [0.17.0](https://github.com/quokkify/q4j/compare/v0.16.0...v0.17.0) (2026-12-06)
 
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** ⚠️ 1 breaking · 1 new · 1 fixed · 48 internal
 
-### ⚠ BREAKING CHANGES
+### ⚠️ Breaking changes
 
-* **q4j:** the APIs listed above no longer exist. Use dev.quokkify:mongodb, the PersistenceConfiguration variants, TmsListener, @Sequential and the generateRsaSignature overload that takes the algorithm.
+> [!WARNING]
+> **q4j:** remove the APIs deprecated in earlier releases — Every API that earlier releases marked as deprecated is removed: the `morphia-legacy` module, `PersistenceItem`, the three legacy TestRail listeners, `@SingleThread`, `HtmlCustomAttribute` and the two-argument `generateRsaSignature`. Replace them as listed under Migration before upgrading. ([#934](https://github.com/quokkify/q4j/pull/934))
+>
+> 1. Replace `dev.quokkify:morphia-legacy` with `dev.quokkify:mongodb`; the API mapping is in the "Migrating from morphia-legacy" table of the `mongodb` module README.
+> 2. Replace `new PersistenceItem(name, properties)` with `PersistenceConfigurationFactory.create(name, properties)`, `PersistenceItemProvider.getPersistenceItem(stage)` with `getPersistenceConfiguration(stage)`, and pass the configuration to `DatabaseService.createSqlQuery(..)`. To fix the entity classes, use the `PersistenceConfigurationFactory.create` overload that takes them instead of overriding `getManagedClassNames()`.
+> 3. Replace `TestStatusTestRailListener`, `AddDisabledTestsToTestRailListener` and `TestRailInterceptor` with `dev.quokkify.tms.listeners.TmsListener`.
+> 4. Replace `@SingleThread` with `@Sequential`; if you override `SuiteListener.isMethodSingleThread`, override `isMethodSequential` instead.
+> 5. Replace `SignatureGenerator.generateRsaSignature(key, data)` with `generateRsaSignature(key, data, SignatureAlgorithm.SHA256_WITH_RSA)`.
+> 6. Remove any use of `HtmlCustomAttribute`; it held only `ITEM = "item"`.
 
-### ✨ Features
+### ✨ New
 
-* **q4j:** remove the APIs deprecated in earlier releases ([#934](https://github.com/quokkify/q4j/issues/934)) ([c0d9f21](https://github.com/quokkify/q4j/commit/c0d9f2172bb71d5438c14824ed0941993ac33cc0))
-* **rest-assured:** run on REST Assured 7 with Apache HttpClient 5 ([#928](https://github.com/quokkify/q4j/issues/928)) ([148c50b](https://github.com/quokkify/q4j/commit/148c50b0fecac20d66a43f46247a1adbf90e2f94))
+- **rest-assured:** run on REST Assured 7 with Apache HttpClient 5 — Q4J REST Assured now runs on REST Assured 7 and sends requests through Apache HttpClient 5. Import HTTP status constants from `org.apache.hc.core5.http.HttpStatus`; the HttpClient 4 class still compiles in this release, `HttpStatusConstantRule` warns about it, and the next release drops it. ([#928](https://github.com/quokkify/q4j/pull/928))
 
+  > **Migration**
+  >
+  > 1. Replace `import org.apache.http.HttpStatus;` with `import org.apache.hc.core5.http.HttpStatus;`. The constant names are the same.
+  > 2. If you catch Apache HttpClient 4 exception types for timeouts, catch `java.net.SocketTimeoutException` instead: a connect timeout now throws `ConnectionTimeoutException` and a read timeout `ResponseTimeoutException`, both of which extend it.
+  > 3. If you set `RestAssured.baseURI`, filters or config statically and build specifications with `RequestSpecBuilder`, note that the builder no longer copies the static settings when it is created; they are applied when the specification is used.
+  > 4. If you use `HttpStatusConstantRule` without `dev.quokkify:rest-assured`, add `io.rest-assured:http-client-apache5` to the test runtime classpath before the next release.
 
-### 🐛 Bug Fixes
+### 🐛 Fixed
 
-* **selenide:** retry table checks when the table is re-rendered ([#906](https://github.com/quokkify/q4j/issues/906)) ([1d9cc47](https://github.com/quokkify/q4j/commit/1d9cc470c97e0614c9a4dd3cbcbb2f05789d37cb))
+- **selenide:** retry table checks when the table is re-rendered — `Table.shouldSatisfy()`, `shouldHave(TableCondition)` and `snapshot()` no longer fail with `InvalidSelectorException: Invalid selector` when the table is re-rendered (its root element replaced) while they read it; they read the new table and keep waiting as documented. 🤖 Generated with [Claude Code](https://claude.com/claude-code) ([#906](https://github.com/quokkify/q4j/pull/906))
 
+<details><summary>Internal changes (48 PRs)</summary>
 
-### 📦 Dependencies
+**Dependencies**
 
-* **docker-compose:** update docker docker tag to v29.10 ([#902](https://github.com/quokkify/q4j/issues/902)) ([c8091b3](https://github.com/quokkify/q4j/commit/c8091b3e12ea0408ccd1fe831e80dfe1ca51e9ea))
-* **docker-compose:** update docker:29.10-dind docker digest to 788c403 ([#931](https://github.com/quokkify/q4j/issues/931)) ([e27c619](https://github.com/quokkify/q4j/commit/e27c619eed10fd0b6a08b422946adf56d005a3aa))
-* **docker-compose:** update ghcr.io/testplanit/testplanit-selfhost docker tag to v1.2.15 ([#922](https://github.com/quokkify/q4j/issues/922)) ([d89bd07](https://github.com/quokkify/q4j/commit/d89bd076f2fb6b982b96066b68516dfa41cfeb73))
-* **docker-compose:** update ghcr.io/testplanit/testplanit-selfhost docker tag to v1.2.4 ([#900](https://github.com/quokkify/q4j/issues/900)) ([b206c03](https://github.com/quokkify/q4j/commit/b206c0395e86298b95552e5378efb192e9272e18))
-* **docker-compose:** update mockserver/mockserver docker tag to v9.3.0 ([#898](https://github.com/quokkify/q4j/issues/898)) ([fad2cd3](https://github.com/quokkify/q4j/commit/fad2cd3f450f28fb13c8ba5c80c2affb158ef33c))
-* **docker-compose:** update mockserver/mockserver docker tag to v9.4.0 ([#924](https://github.com/quokkify/q4j/issues/924)) ([4c4eb2d](https://github.com/quokkify/q4j/commit/4c4eb2d2255e6dd0744412f69bab670f3352265b))
-* **docker-compose:** update mongo:9.0.8 docker digest to b0c835c ([#911](https://github.com/quokkify/q4j/issues/911)) ([4e47eb3](https://github.com/quokkify/q4j/commit/4e47eb30ceba48800ab0b9b78c160a0f777157a9))
-* **docker-compose:** update opensearchproject/opensearch docker tag to v3.10.0 ([#913](https://github.com/quokkify/q4j/issues/913)) ([5bcbfc4](https://github.com/quokkify/q4j/commit/5bcbfc47ced46a7f45fd99ef5668ecef8b26f2df))
-* **docker-compose:** update opensearchproject/opensearch docker tag to v3.10.1 ([#936](https://github.com/quokkify/q4j/issues/936)) ([57ba3b9](https://github.com/quokkify/q4j/commit/57ba3b92cbda5983f4e376167097e287e5512dad))
-* **docker-compose:** update postgres docker tag to v19 ([#909](https://github.com/quokkify/q4j/issues/909)) ([b3b1643](https://github.com/quokkify/q4j/commit/b3b1643cbeb8743cfd654cc43da30aa17f6e2eb1))
-* **docker-compose:** update postgres:19-alpine docker digest to cac45fb ([#932](https://github.com/quokkify/q4j/issues/932)) ([ab66ae5](https://github.com/quokkify/q4j/commit/ab66ae52aaa7bcd1b916dfd6f83e9848d3b3b0c5))
-* **docker-compose:** update postgres:19.0 docker digest to 4ea94de ([#933](https://github.com/quokkify/q4j/issues/933)) ([1c35fa2](https://github.com/quokkify/q4j/commit/1c35fa2a09fb223b18207192ac6da7afc3032263))
-* **docker-compose:** update rabbitmq docker tag to v4.4.1 ([#912](https://github.com/quokkify/q4j/issues/912)) ([871abd5](https://github.com/quokkify/q4j/commit/871abd58b448585fdb99a000f31f8cc9afce0341))
-* **docker-compose:** update redis:8.10.3 docker digest to 91cc922 ([#935](https://github.com/quokkify/q4j/issues/935)) ([f555e33](https://github.com/quokkify/q4j/commit/f555e331fca08b34ec61bb630fffaa5e78e29b5b))
-* **docker-compose:** update reportportal images ([#941](https://github.com/quokkify/q4j/issues/941)) ([5c88589](https://github.com/quokkify/q4j/commit/5c885898ae8ae30b6bafff9f0e10316dfc2a6363))
-* **docker-compose:** update selenium grid images ([#908](https://github.com/quokkify/q4j/issues/908)) ([b8cde0c](https://github.com/quokkify/q4j/commit/b8cde0ccc2257acf33d45a87aef447f38b080fa5))
-* **docker-compose:** update selenium grid images ([#942](https://github.com/quokkify/q4j/issues/942)) ([504c120](https://github.com/quokkify/q4j/commit/504c120f81e04cbc2ae82051eb4074822ada3b4c))
-* **docker-compose:** update traefik docker tag to v3.8.0 ([#952](https://github.com/quokkify/q4j/issues/952)) ([b9cb577](https://github.com/quokkify/q4j/commit/b9cb5773b6d724e7d5a6fa3d0cf055673d9b6768))
-* **docker-compose:** update traefik:v3.7.19 docker digest to a6c0194 ([#920](https://github.com/quokkify/q4j/issues/920)) ([d7c0daa](https://github.com/quokkify/q4j/commit/d7c0daaa60a4a1b695c08befe17187e4551c65f2))
-* **docker-compose:** update valkey/valkey:9-alpine docker digest to 3ad5a21 ([#921](https://github.com/quokkify/q4j/issues/921)) ([8d5d83c](https://github.com/quokkify/q4j/commit/8d5d83c59fc238c162dc554470608e105865f6a9))
-* **docker-compose:** update zookeeper:3.9 docker digest to 23f7fe5 ([#888](https://github.com/quokkify/q4j/issues/888)) ([48cc4d0](https://github.com/quokkify/q4j/commit/48cc4d051dda92dbe894dd7ede1b23969ed9cdb9))
-* **docker-compose:** update zookeeper:3.9 docker digest to 3b6f219 ([#940](https://github.com/quokkify/q4j/issues/940)) ([32499e1](https://github.com/quokkify/q4j/commit/32499e117e162b129983c8c36adf08dd529ef3ab))
-* **dockerfile:** update nginx docker tag to v1.31.10 ([#937](https://github.com/quokkify/q4j/issues/937)) ([ee00a7e](https://github.com/quokkify/q4j/commit/ee00a7ecbb79ece89a208c86310031b757318f14))
-* **dockerfile:** update nginx docker tag to v1.31.9 ([#916](https://github.com/quokkify/q4j/issues/916)) ([dc80641](https://github.com/quokkify/q4j/commit/dc8064100f734a8f6290c57fb565cd0405f16319))
-* **gradle-wrapper:** update gradle to v9.9.2 ([#901](https://github.com/quokkify/q4j/issues/901)) ([732fb67](https://github.com/quokkify/q4j/commit/732fb67030a2fa193d9e19ce6a3e40af20e71c93))
-* **gradle-wrapper:** update gradle to v9.9.3 ([#925](https://github.com/quokkify/q4j/issues/925)) ([84f56ab](https://github.com/quokkify/q4j/commit/84f56ab717acff077949197cd0c0e65bf293efe3))
-* **gradle:** update archgate to v0.3.0 ([#918](https://github.com/quokkify/q4j/issues/918)) ([b30b9f5](https://github.com/quokkify/q4j/commit/b30b9f51dc86fec57dfdb8aae0706b485a033401))
-* **gradle:** update archgate to v0.4.0 ([#953](https://github.com/quokkify/q4j/issues/953)) ([936e77f](https://github.com/quokkify/q4j/commit/936e77f1a734226e95a3a74e07c12ee3c3e4ba00))
-* **gradle:** update checkstyle to v14.5.0 ([#954](https://github.com/quokkify/q4j/issues/954)) ([895b73f](https://github.com/quokkify/q4j/commit/895b73f982fdf8b3f3051c4d7987ecc3daac2c9b))
-* **gradle:** update com.rabbitmq:amqp-client to v5.38.0 ([#914](https://github.com/quokkify/q4j/issues/914)) ([2d1b5c0](https://github.com/quokkify/q4j/commit/2d1b5c0d1740f47a9162dee3539fe080e46971d1))
-* **gradle:** update feign monorepo to v13.19 ([#929](https://github.com/quokkify/q4j/issues/929)) ([02bd8c9](https://github.com/quokkify/q4j/commit/02bd8c9504309043a9ea6b6b980362fc6c01614d))
-* **gradle:** update hibernate-orm monorepo to v7.4.17.final ([#917](https://github.com/quokkify/q4j/issues/917)) ([d513b8c](https://github.com/quokkify/q4j/commit/d513b8cd16690ec1bfa2dc97e465745b69a37d2f))
-* **gradle:** update io.atlassian.fugue:fugue to v7.0.4 ([#946](https://github.com/quokkify/q4j/issues/946)) ([a085e93](https://github.com/quokkify/q4j/commit/a085e93bec21aa2f4337f8188adfaba19ac1fac1))
-* **gradle:** update mongo-java-driver monorepo to v5.15.0 ([#919](https://github.com/quokkify/q4j/issues/919)) ([65584af](https://github.com/quokkify/q4j/commit/65584af302d11abc17727980e80f58764c20fe60))
-* **gradle:** update net.datafaker:datafaker to v3 ([#927](https://github.com/quokkify/q4j/issues/927)) ([d92dc10](https://github.com/quokkify/q4j/commit/d92dc10c30d580a626cbb6c085640b347e43264d))
-* **gradle:** update org.awaitility:awaitility to v4.4.0 ([#943](https://github.com/quokkify/q4j/issues/943)) ([0ca18e5](https://github.com/quokkify/q4j/commit/0ca18e5b0da5f8107b44b751d2225156703935e7))
-* **gradle:** update org.mockito:mockito-core to v5.25.0 ([#944](https://github.com/quokkify/q4j/issues/944)) ([d51ac53](https://github.com/quokkify/q4j/commit/d51ac532b54895951497b0c3d2a78407771818b9))
-* **gradle:** update org.postgresql:postgresql to v42.7.15 ([#947](https://github.com/quokkify/q4j/issues/947)) ([0e24774](https://github.com/quokkify/q4j/commit/0e24774d2a7c49cb3e243e1002c5bbac1910eb7a))
-* **gradle:** update selenide to v7.19.2 ([#907](https://github.com/quokkify/q4j/issues/907)) ([a365654](https://github.com/quokkify/q4j/commit/a36565444f000e3f4aee37ec13507db5356c4d1c))
-* **gradle:** update selenide to v7.19.3 ([#923](https://github.com/quokkify/q4j/issues/923)) ([6ae91b7](https://github.com/quokkify/q4j/commit/6ae91b78a33cb568a6351865f7dca754da9f3506))
+- archgate 0.2.1 → 0.4.0 ([#918](https://github.com/quokkify/q4j/pull/918), [#953](https://github.com/quokkify/q4j/pull/953))
+- checkstyle 14.4.0 → 14.5.0 ([#954](https://github.com/quokkify/q4j/pull/954))
+- com.rabbitmq:amqp-client 5.37.1 → 5.38.0 ([#914](https://github.com/quokkify/q4j/pull/914))
+- docker 29.9-dind → 29.10-dind ([#902](https://github.com/quokkify/q4j/pull/902), [#931](https://github.com/quokkify/q4j/pull/931))
+- ghcr.io/testplanit/testplanit-selfhost v1.2.0 → v1.2.15 ([#900](https://github.com/quokkify/q4j/pull/900), [#922](https://github.com/quokkify/q4j/pull/922))
+- gradle 9.9.1 → 9.9.3 ([#901](https://github.com/quokkify/q4j/pull/901), [#925](https://github.com/quokkify/q4j/pull/925))
+- io.atlassian.fugue:fugue 7.0.3 → 7.0.4 ([#946](https://github.com/quokkify/q4j/pull/946))
+- io.github.openfeign:feign-core, io.github.openfeign:feign-jackson, io.github.openfeign:feign-okhttp 13.18 → 13.19 ([#929](https://github.com/quokkify/q4j/pull/929))
+- mockserver/mockserver 9.2.0 → 9.4.0 ([#898](https://github.com/quokkify/q4j/pull/898), [#924](https://github.com/quokkify/q4j/pull/924))
+- mongo 1444add → b0c835c ([#911](https://github.com/quokkify/q4j/pull/911))
+- net.datafaker:datafaker 2.7.0 → 3.0.0 · major ([#927](https://github.com/quokkify/q4j/pull/927))
+- nginx 1.31.8 → 1.31.10 ([#916](https://github.com/quokkify/q4j/pull/916), [#937](https://github.com/quokkify/q4j/pull/937))
+- opensearchproject/opensearch 3.9.0 → 3.10.1 ([#913](https://github.com/quokkify/q4j/pull/913), [#936](https://github.com/quokkify/q4j/pull/936))
+- org.awaitility:awaitility 4.3.0 → 4.4.0 ([#943](https://github.com/quokkify/q4j/pull/943))
+- org.hibernate.orm:hibernate-agroal, org.hibernate.orm:hibernate-core 7.4.16.Final → 7.4.17.Final ([#917](https://github.com/quokkify/q4j/pull/917))
+- org.mockito:mockito-core 5.24.0 → 5.25.0 ([#944](https://github.com/quokkify/q4j/pull/944))
+- org.mongodb:mongodb-driver-legacy, org.mongodb:mongodb-driver-sync 5.14.0 → 5.15.0 ([#919](https://github.com/quokkify/q4j/pull/919))
+- org.postgresql:postgresql 42.7.14 → 42.7.15 ([#947](https://github.com/quokkify/q4j/pull/947))
+- postgres 18-alpine → 19-alpine · major ([#909](https://github.com/quokkify/q4j/pull/909), [#932](https://github.com/quokkify/q4j/pull/932), [#933](https://github.com/quokkify/q4j/pull/933))
+- rabbitmq 4.4.0-management → 4.4.1-management ([#912](https://github.com/quokkify/q4j/pull/912))
+- redis 1f88291 → 91cc922 ([#935](https://github.com/quokkify/q4j/pull/935))
+- reportportal/service-api 5.15.6 → 5.15.7 ([#941](https://github.com/quokkify/q4j/pull/941))
+- reportportal/service-authorization 5.15.2 → 5.15.3 ([#941](https://github.com/quokkify/q4j/pull/941))
+- reportportal/service-jobs 004a855 → 0a5c1f8 ([#941](https://github.com/quokkify/q4j/pull/941))
+- reportportal/service-ui 85dd589 → d7d042c ([#941](https://github.com/quokkify/q4j/pull/941))
+- selenide 7.19.1 → 7.19.3 ([#907](https://github.com/quokkify/q4j/pull/907), [#923](https://github.com/quokkify/q4j/pull/923))
+- selenium/hub, selenium/node-docker 4.52.0-20261101 → 4.54.0-20261124 ([#908](https://github.com/quokkify/q4j/pull/908), [#942](https://github.com/quokkify/q4j/pull/942))
+- selenium/standalone-chromium 156.0-20261101 → 156.0-20261124 ([#908](https://github.com/quokkify/q4j/pull/908), [#942](https://github.com/quokkify/q4j/pull/942))
+- traefik v3.7.19 → v3.8.0 ([#920](https://github.com/quokkify/q4j/pull/920), [#952](https://github.com/quokkify/q4j/pull/952))
+- valkey/valkey bf09d58 → 3ad5a21 ([#921](https://github.com/quokkify/q4j/pull/921))
+- zookeeper bbf6783 → 3b6f219 ([#888](https://github.com/quokkify/q4j/pull/888), [#940](https://github.com/quokkify/q4j/pull/940))
 
+**Maintenance**
 
-### 📚 Documentation
+- **modules:** update q4j module documentation to v0.16.0 ([#915](https://github.com/quokkify/q4j/pull/915))
+- **q4j:** allow deleting a closed pull request's caches by hand ([#950](https://github.com/quokkify/q4j/pull/950))
+- **q4j:** download a changed dependency once per pull request run ([#949](https://github.com/quokkify/q4j/pull/949))
+- **q4j:** restore one complete Gradle cache in every job ([#938](https://github.com/quokkify/q4j/pull/938))
+- **release:** update module README versions through release-please ([#926](https://github.com/quokkify/q4j/pull/926))
+- **renovate:** adopt the supply-chain hardening and stack grouping presets ([#910](https://github.com/quokkify/q4j/pull/910))
+- **template:** update shared project template ([#899](https://github.com/quokkify/q4j/pull/899), [#939](https://github.com/quokkify/q4j/pull/939))
 
-* **modules:** update q4j module documentation to v0.16.0 ([#915](https://github.com/quokkify/q4j/issues/915)) ([e8bcfc0](https://github.com/quokkify/q4j/commit/e8bcfc0cd25aa929434f0e5446767ad05dbd149b))
+</details>
 
 ## [0.16.0](https://github.com/quokkify/q4j/compare/v0.15.0...v0.16.0) (2026-11-20)
 
