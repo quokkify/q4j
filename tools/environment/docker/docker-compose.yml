@@ -210,7 +210,7 @@ services:
 
   reportportal-migrations:
     profiles: [reporting]
-    image: reportportal/migrations:5.15.6@sha256:0b0d2195b9464f595f2e38156e001a28d7a83ea8bc341c14564dead48e1a0481
+    image: reportportal/migrations:6.0.0@sha256:d21404ffefac0260fff86ededcf8fd81c73e4262b89ffd9c8964c3a82e76ba2a
     depends_on:
       reportportal-postgres:
         condition: service_healthy
@@ -350,7 +350,7 @@ services:
 
   reportportal-api:
     profiles: [reporting]
-    image: reportportal/service-api:5.15.7@sha256:0f1c5652a584b32154b69dfdec1bdf6efe46c879717702741affa8b8cc15a280
+    image: reportportal/service-api:6.0.0@sha256:a4bac737bbd5034221c23c914ffbb9b75633bb8b96d881142e57bf0ee794978d
     depends_on:
       reportportal-rabbitmq:
         condition: service_healthy
