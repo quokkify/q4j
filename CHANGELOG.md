@@ -2,14 +2,25 @@
 
 ## [0.17.1](https://github.com/quokkify/q4j/compare/v0.17.0...v0.17.1) (2026-12-11)
 
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** 7 internal
 
-### 📦 Dependencies
+<details><summary>Internal changes (7 PRs)</summary>
 
-* **docker-compose:** update mockserver/mockserver docker tag to v9.4.1 ([#958](https://github.com/quokkify/q4j/issues/958)) ([c17eba4](https://github.com/quokkify/q4j/commit/c17eba45559da0b47ca90f2711e0e06dd3849567))
-* **docker-compose:** update mongo:9.0.8 docker digest to f3ab7aa ([#956](https://github.com/quokkify/q4j/issues/956)) ([f0ff56b](https://github.com/quokkify/q4j/commit/f0ff56b40ab810463b432ba12bb33d6a10fdcb0a))
-* **docker-compose:** update redis docker tag to v8.12.0 ([#951](https://github.com/quokkify/q4j/issues/951)) ([deb9a2e](https://github.com/quokkify/q4j/commit/deb9a2efa8e2746c06e2a82bb58b9c9e605fa9b2))
-* **docker-compose:** update reportportal/service-authorization docker tag to v5.15.4 ([#961](https://github.com/quokkify/q4j/issues/961)) ([0702931](https://github.com/quokkify/q4j/commit/07029317a1811bceb7d2b5901192c7364cd6f2f0))
-* **gradle:** update plugin com.github.spotbugs to v6.5.15 ([#948](https://github.com/quokkify/q4j/issues/948)) ([9bbda72](https://github.com/quokkify/q4j/commit/9bbda72e6fc21ba11f2a9c2536773e5a50fb3054))
+**Dependencies**
+
+- com.github.spotbugs 6.5.13 → 6.5.15 ([#948](https://github.com/quokkify/q4j/pull/948))
+- mockserver/mockserver 9.4.0 → 9.4.1 ([#958](https://github.com/quokkify/q4j/pull/958))
+- mongo b0c835c → f3ab7aa ([#956](https://github.com/quokkify/q4j/pull/956))
+- redis 8.10.3 → 8.12.0 ([#951](https://github.com/quokkify/q4j/pull/951))
+- reportportal/service-authorization 5.15.3 → 5.15.4 ([#961](https://github.com/quokkify/q4j/pull/961))
+
+**Maintenance**
+
+- **template:** update shared project template ([#959](https://github.com/quokkify/q4j/pull/959))
+- **workflows:** run pull request checks for dev as well as main ([#960](https://github.com/quokkify/q4j/pull/960))
+
+</details>
 
 ## [0.17.0](https://github.com/quokkify/q4j/compare/v0.16.0...v0.17.0) (2026-12-06)
 
