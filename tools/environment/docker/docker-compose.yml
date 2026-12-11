@@ -419,7 +419,7 @@ services:
 
   reportportal-uat:
     profiles: [reporting]
-    image: reportportal/service-authorization:5.15.3@sha256:1a4492e33f0a4995a53a42cb34ce96b48e3a858b7b86871bc106c5f9bb5d9e5f
+    image: reportportal/service-authorization:5.15.4@sha256:5e8fee8c2595531814dea3e933873e057d855069244fbd1ba1463fe6e8a683da
     depends_on:
       reportportal-postgres:
         condition: service_healthy
