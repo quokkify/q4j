@@ -1,0 +1,1 @@
+{"id":"5e34686eb1d193636755ece3aa3cbec6.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.SequentialAnnotationTest.testSequentialMethodsLandInSequential","name":"Regression guard: @Sequential methods go to the Sequential test","status":"passed","testResultsByEnv":{"ubuntu-26-04":"d8c9a473dffc9524198a44118bc36891"}}

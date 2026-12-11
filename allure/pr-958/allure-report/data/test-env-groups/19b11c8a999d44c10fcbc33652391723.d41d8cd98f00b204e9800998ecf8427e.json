@@ -1,0 +1,1 @@
+{"id":"19b11c8a999d44c10fcbc33652391723.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.SqlConverterTest.checkInWithEscapingInCollection","name":"IN: string items with single quotes must be escaped (O'Hara -> O''Hara)","status":"passed","testResultsByEnv":{"ubuntu-26-04":"0f0cf0fd4b1bd79f2ee17a1d5b5bba63"}}
