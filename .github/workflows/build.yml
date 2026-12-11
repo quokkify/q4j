@@ -1,7 +1,7 @@
 name: "Build modules"
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
 
 permissions:
   contents: read
