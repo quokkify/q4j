@@ -1,1 +1,1 @@
-{"id":"cfc5958ff9c98f23db9d72a8aab9dee3.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.DatabaseSqlTest.checkStream","name":"Check stream returns the same record as fetch","status":"passed","testResultsByEnv":{"ubuntu-26-04":"29be215d4dc0a563737282103914a05d"}}
+{"id":"cfc5958ff9c98f23db9d72a8aab9dee3.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.DatabaseSqlTest.checkStream","name":"Check stream returns the same record as fetch","status":"passed","testResultsByEnv":{"ubuntu-26-04":"54ca4e6d416f44b797d747e86e24a169"}}
