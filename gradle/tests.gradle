@@ -1,4 +1,4 @@
-subprojects {
+configure(rootProject.javaModules) {
     tasks.withType(Test).configureEach {
         def skipTests = project.hasProperty("skip.tests") ||
                 project.hasProperty("skipTests") ||

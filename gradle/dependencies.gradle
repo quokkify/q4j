@@ -1,4 +1,4 @@
-subprojects {
+configure(rootProject.javaModules) {
     repositories {
         mavenCentral()
         maven {

@@ -2,7 +2,7 @@ def classLoader = plugins['com.github.spotbugs'].class.classLoader
 def SpotBugsEffort = classLoader.findLoadedClass('com.github.spotbugs.snom.Effort')
 def SpotBugsConfidence = classLoader.findLoadedClass('com.github.spotbugs.snom.Confidence')
 
-subprojects {
+configure(rootProject.javaModules) {
     checkstyle {
         toolVersion = "14.5.0"
         configDirectory.set(rootProject.file("tools/checkstyle"))

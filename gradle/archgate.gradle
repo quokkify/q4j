@@ -12,7 +12,7 @@ def sharedRules = rootProject.file('tools/archgate')
 def mainOnlyRules = rootProject.file('tools/archgate-main')
 def rulesFile = 'META-INF/services/dev.quokkify.archgate.api.ArchitectureRule'
 
-subprojects {
+configure(rootProject.javaModules) {
     // Projects without a build file are structural parents with no code.
     if (!buildFile.exists()) {
         return
