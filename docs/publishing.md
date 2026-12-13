@@ -87,7 +87,7 @@ dev.quokkify:testng:0.2.0
 dev.quokkify:selenide:0.2.0
 ```
 
-`dev.quokkify:q4j-bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It pins every other published artifact to the same version, so consumers import it once and declare modules without versions.
+`dev.quokkify:bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It pins every other published artifact to the same version, so consumers import it once and declare modules without versions.
 
 After publication, the artifacts are available from Maven Central and searchable through [Central Search](https://central.sonatype.com/).
 

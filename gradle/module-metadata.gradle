@@ -42,7 +42,7 @@ ext.modules = [
 
     ':archgate-rules': [artifactId: 'archgate-rules', displayName: 'Q4J ArchGate Rules', description: 'Q4J-specific ArchGate architecture rules, such as HTTP status constants in REST Assured API tests.'],
 
-    ':bom': [artifactId: 'q4j-bom', displayName: 'Q4J BOM', description: 'Bill of materials that aligns the versions of all Q4J modules.'],
+    ':bom': [artifactId: 'bom', displayName: 'Q4J BOM', description: 'Bill of materials that aligns the versions of all Q4J modules.'],
 ]
 
 // Gradle creates structural parent projects (for example :integrations) for

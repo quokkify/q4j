@@ -23,7 +23,7 @@ Import the Q4J BOM once, then add modules from Maven Central without versions. T
 
 ```kotlin
 dependencies {
-    implementation(platform("dev.quokkify:q4j-bom:<version>"))
+    implementation(platform("dev.quokkify:bom:<version>"))
     implementation("dev.quokkify:core")
     testImplementation("dev.quokkify:testng")
 }
@@ -33,7 +33,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation platform("dev.quokkify:q4j-bom:<version>")
+    implementation platform("dev.quokkify:bom:<version>")
     implementation "dev.quokkify:rest-assured"
 }
 ```
@@ -45,7 +45,7 @@ dependencies {
     <dependencies>
         <dependency>
             <groupId>dev.quokkify</groupId>
-            <artifactId>q4j-bom</artifactId>
+            <artifactId>bom</artifactId>
             <version>VERSION</version>
             <type>pom</type>
             <scope>import</scope>
@@ -133,7 +133,7 @@ dev.quokkify:<artifact>:<version>
 
 | Artifact         | Purpose                                                          |
 | ---------------- | ---------------------------------------------------------------- |
-| `q4j-bom`        | Bill of materials that aligns the versions of all Q4J modules    |
+| `bom`            | Bill of materials that aligns the versions of all Q4J modules    |
 | `core`           | Shared types, formatting, generators, and utility APIs           |
 | `config`         | Typed configuration and locale providers                         |
 | `testng`         | TestNG listeners, retries, annotations, and lifecycle extensions |
