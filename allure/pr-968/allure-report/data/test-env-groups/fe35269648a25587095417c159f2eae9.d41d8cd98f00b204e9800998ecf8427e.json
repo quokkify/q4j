@@ -1,0 +1,1 @@
+{"id":"fe35269648a25587095417c159f2eae9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.util.ZipUtilsTest.testUnzipFileRejectsEntryOutsideDestinationDirectory","name":"testUnzipFileRejectsEntryOutsideDestinationDirectory","status":"passed","testResultsByEnv":{"ubuntu-26-04":"33c57b0b597810d6e9cf55709f8f4da4"}}
