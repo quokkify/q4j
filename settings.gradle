@@ -35,6 +35,11 @@ include(":integrations:reportportal:testrail") // TestRail description provider 
 project(":integrations:reportportal:testrail").projectDir = file("integrations/reportportal/testrail")
 
 // ============================================================================
+// BILL OF MATERIALS
+// ============================================================================
+include(":bom")                          // Maven BOM that aligns the versions of all Q4J modules
+
+// ============================================================================
 // DATA ACCESS MODULES (SQL / NoSQL)
 // ============================================================================
 include(":data-utils:sql")               // Utilities for relational databases (JDBC, migrations, etc.)

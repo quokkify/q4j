@@ -1,4 +1,4 @@
-subprojects {
+configure(rootProject.javaModules) {
     ext {
         encoding = 'UTF-8'
     }

@@ -24,12 +24,16 @@ allprojects {
     version = q4jVersion
 }
 
-subprojects {
+ext.javaModules = subprojects.findAll { it.path != ':bom' } as Set
+
+configure(javaModules) {
     apply plugin: 'java'
     apply plugin: 'java-library'
     apply plugin: 'checkstyle'
     apply plugin: 'com.github.spotbugs'
 }
+
+project(':bom') { apply plugin: 'java-platform' }
 
 apply from: 'gradle/compilation.gradle'
 apply from: 'gradle/code-analysis.gradle'

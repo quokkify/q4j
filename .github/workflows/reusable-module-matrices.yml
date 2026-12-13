@@ -31,6 +31,7 @@ jobs:
         with:
           script: |
             const commonModules = [
+              { name: 'bom', module: ':bom', slug: 'bom' },
               { name: 'testng', module: ':testng-extensions', slug: 'testng-extensions' },
               { name: 'core', module: ':common-utils:core', slug: 'common-utils-core' },
               { name: 'jackson-support', module: ':common-utils:jackson:parent', slug: 'common-utils-jackson-parent' },

@@ -14,7 +14,7 @@ def classGraphType = rootProject.buildscript.classLoader.loadClass('io.github.cl
 def smokeRepoDir = rootProject.layout.buildDirectory.dir('consumer-smoke-repo')
 def smokeBuildDir = rootProject.file('tools/consumer-smoke')
 def gradlew = rootProject.file('gradlew')
-def publishedModules = rootProject.modules.findAll { path, metadata -> metadata.publish != false }
+def publishedModules = rootProject.modules.findAll { path, metadata -> metadata.publish != false && path != ':bom' }
 def publishTaskName = 'publishAllPublicationsToConsumerSmokeRepository'
 def stepsBaseClass = 'dev.quokkify.step.AbstractSteps'
 def stepsModulePath = ':testng-extensions'
@@ -30,7 +30,7 @@ gradle.taskGraph.whenReady { graph ->
     }
 }
 
-subprojects {
+configure(rootProject.javaModules) {
     def metadata = publishedModules[path]
     if (metadata == null) {
         return

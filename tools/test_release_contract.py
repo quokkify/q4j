@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from release_contract import readme_version_errors  # noqa: E402
+from release_contract import prefixed_artifact_ids, prefixed_coordinates, readme_version_errors  # noqa: E402
 
 EXTRA = [
     {"type": "generic", "path": "common-utils/**/README.md", "glob": True},
@@ -136,6 +136,23 @@ class ReadmeVersionErrorsTest(unittest.TestCase):
     def test_version_outside_block_is_ignored(self):
         content = block('implementation("dev.quokkify:core:0.16.0")') + "\nKept since the 0.6.0 release.\n"
         self.assertEqual(readme_version_errors({"common-utils/core/README.md": content}, "0.16.0", EXTRA), [])
+
+
+class PrefixContractTest(unittest.TestCase):
+    def test_bom_artifact_id_is_accepted(self):
+        self.assertEqual(prefixed_artifact_ids(["core", "q4j-bom"]), [])
+
+    def test_other_prefixed_artifact_id_is_rejected(self):
+        self.assertEqual(prefixed_artifact_ids(["core", "q4j-core", "q4j-bom"]), ["q4j-core"])
+
+    def test_bom_coordinate_is_accepted(self):
+        self.assertEqual(prefixed_coordinates('implementation(platform("dev.quokkify:q4j-bom:<version>"))'), [])
+
+    def test_other_prefixed_coordinate_is_rejected(self):
+        self.assertEqual(len(prefixed_coordinates('implementation("dev.quokkify:q4j-core:0.16.0")')), 1)
+
+    def test_bom_lookalike_coordinate_is_rejected(self):
+        self.assertEqual(len(prefixed_coordinates("dev.quokkify:q4j-bomb:1.0.0")), 1)
 
 
 if __name__ == "__main__":

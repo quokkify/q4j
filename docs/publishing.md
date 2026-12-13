@@ -4,7 +4,7 @@
 
 - ✅ Maven group: `dev.quokkify`
 - ✅ Java namespace: `dev.quokkify.*`
-- ✅ Sources and Javadoc included
+- ✅ Sources and Javadoc included for every library module (the BOM is POM-only)
 - ✅ Every publication is signed
 - ✅ Releases are validated against an existing Git tag
 
@@ -53,9 +53,9 @@ validate stable vMAJOR.MINOR.PATCH format
         ↓
 match the tag to the release manifest and checked-out commit
         ↓
-build 33 module publications
+build 38 module publications
         ↓
-generate POM + JAR + sources + Javadoc
+generate POM (+ JAR + sources + Javadoc for library modules)
         ↓
 sign and publish one Central deployment
         ↓
@@ -85,6 +85,29 @@ For example:
 dev.quokkify:core:0.2.0
 dev.quokkify:testng:0.2.0
 dev.quokkify:selenide:0.2.0
+```
+
+`dev.quokkify:q4j-bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It aligns every other published artifact to the same version, so consumers import it once and declare modules without versions. Importing the BOM is the default way to depend on Q4J.
+
+```kotlin
+dependencies {
+    implementation(platform("dev.quokkify:q4j-bom:<version>"))
+    implementation("dev.quokkify:core")
+}
+```
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>dev.quokkify</groupId>
+            <artifactId>q4j-bom</artifactId>
+            <version>VERSION</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 ```
 
 After publication, the artifacts are available from Maven Central and searchable through [Central Search](https://central.sonatype.com/).

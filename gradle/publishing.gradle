@@ -46,14 +46,16 @@ subprojects {
         }
     }
 
-    publishing {
-        publications.withType(MavenPublication).configureEach {
-            versionMapping {
-                usage('java-api') {
-                    fromResolutionResult()
-                }
-                usage('java-runtime') {
-                    fromResolutionResult()
+    if (!plugins.hasPlugin('java-platform')) {
+        publishing {
+            publications.withType(MavenPublication).configureEach {
+                versionMapping {
+                    usage('java-api') {
+                        fromResolutionResult()
+                    }
+                    usage('java-runtime') {
+                        fromResolutionResult()
+                    }
                 }
             }
         }
