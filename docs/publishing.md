@@ -53,7 +53,7 @@ validate stable vMAJOR.MINOR.PATCH format
         ↓
 match the tag to the release manifest and checked-out commit
         ↓
-build 33 module publications
+build 38 module publications
         ↓
 generate POM + JAR + sources + Javadoc
         ↓
@@ -86,6 +86,8 @@ dev.quokkify:core:0.2.0
 dev.quokkify:testng:0.2.0
 dev.quokkify:selenide:0.2.0
 ```
+
+`dev.quokkify:q4j-bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It pins every other published artifact to the same version, so consumers import it once and declare modules without versions.
 
 After publication, the artifacts are available from Maven Central and searchable through [Central Search](https://central.sonatype.com/).
 

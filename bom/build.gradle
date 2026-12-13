@@ -73,6 +73,9 @@ def verifyBomPom = tasks.register('verifyBomPom') {
     }
 }
 
+// CI runs `check -x <module>:test` and `<module>:test` for every matrix entry; `-x` fails on a missing task.
+tasks.register('test')
+
 tasks.named('check') {
     dependsOn verifyBomPom
 }

@@ -17,7 +17,51 @@ Generated with `quokkify/ci-kit` at `v2.12.4`. Run `copier update` to apply futu
 
 ## ⚡ Quick start
 
-Choose a module and add it from Maven Central.
+Import the Q4J BOM once, then add modules from Maven Central without versions. The BOM pins every Q4J module to the same release, so modules never drift apart.
+
+**Gradle Kotlin DSL**
+
+```kotlin
+dependencies {
+    implementation(platform("dev.quokkify:q4j-bom:<version>"))
+    implementation("dev.quokkify:core")
+    testImplementation("dev.quokkify:testng")
+}
+```
+
+**Gradle Groovy DSL**
+
+```groovy
+dependencies {
+    implementation platform("dev.quokkify:q4j-bom:<version>")
+    implementation "dev.quokkify:rest-assured"
+}
+```
+
+**Maven**
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>dev.quokkify</groupId>
+            <artifactId>q4j-bom</artifactId>
+            <version>VERSION</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>dev.quokkify</groupId>
+        <artifactId>selenide</artifactId>
+    </dependency>
+</dependencies>
+```
+
+You can also add a single module with an explicit version and no BOM.
 
 **Gradle Kotlin DSL**
 
@@ -89,6 +133,7 @@ dev.quokkify:<artifact>:<version>
 
 | Artifact         | Purpose                                                          |
 | ---------------- | ---------------------------------------------------------------- |
+| `q4j-bom`        | Bill of materials that aligns the versions of all Q4J modules    |
 | `core`           | Shared types, formatting, generators, and utility APIs           |
 | `config`         | Typed configuration and locale providers                         |
 | `testng`         | TestNG listeners, retries, annotations, and lifecycle extensions |
