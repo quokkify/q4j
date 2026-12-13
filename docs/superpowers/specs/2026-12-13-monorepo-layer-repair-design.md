@@ -92,11 +92,11 @@ Four independent phases. Each is its own plan and pull request, in this order.
 
 ### Phase 1: BOM
 
-- A published `java-platform` module with artifact id `bom` that
+- A published `java-platform` module with artifact id `q4j-bom` that
   constrains every published q4j artifact to the release version.
 - A build check proves the published BOM lists every published module at the
   project version, so a module added later cannot be left out.
-- README and `docs/publishing.md` show `platform("dev.quokkify:bom:<v>")`
+- README and `docs/publishing.md` show `platform("dev.quokkify:q4j-bom:<v>")`
   as the default way to depend on q4j.
 - Purely additive.
 

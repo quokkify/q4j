@@ -18,6 +18,19 @@ COORDINATE = re.compile(rf"dev\.quokkify:[a-z0-9-]+:{SEMVER}")
 BLOCK_START = "x-release-please-start-version"
 BLOCK_END = "x-release-please-end"
 GLOB_SUFFIX = "/**/README.md"
+# A bare "bom" coordinate says nothing about what it is a BOM of, so the BOM keeps the q4j- prefix.
+BOM_ARTIFACT_ID = "q4j-bom"
+PREFIXED_COORDINATE = re.compile(rf"dev\.quokkify:(?!{re.escape(BOM_ARTIFACT_ID)}(?![\w-]))q4j-")
+
+
+def prefixed_artifact_ids(artifact_ids: list[str]) -> list[str]:
+    """Return the artifact ids that carry the forbidden q4j- prefix."""
+    return [value for value in artifact_ids if value.startswith("q4j-") and value != BOM_ARTIFACT_ID]
+
+
+def prefixed_coordinates(text: str) -> list[str]:
+    """Return the forbidden dev.quokkify:q4j- coordinate prefixes found in text."""
+    return PREFIXED_COORDINATE.findall(text)
 
 
 def covered_by_extra_files(path: str, extra_files: list) -> bool:
@@ -79,7 +92,7 @@ def main() -> None:
 
     metadata = METADATA.read_text()
     artifact_ids = re.findall(r"artifactId:\s*'([^']+)'", metadata)
-    assert artifact_ids and all(not value.startswith("q4j-") for value in artifact_ids)
+    assert artifact_ids and not prefixed_artifact_ids(artifact_ids)
     assert len(artifact_ids) == len(set(artifact_ids))
 
     matrix_names = re.findall(r"\{ name: '([^']+)'", MATRICES.read_text())
@@ -89,9 +102,9 @@ def main() -> None:
     tracked = "\n".join(
         (ROOT / relative).read_text(errors="replace")
         for relative in tracked_paths
-        if relative != "tools/release_contract.py"
+        if relative not in ("tools/release_contract.py", "tools/test_release_contract.py")
     )
-    assert "dev.quokkify:q4j-" not in tracked
+    assert not prefixed_coordinates(tracked)
 
     readmes = {
         relative: (ROOT / relative).read_text()

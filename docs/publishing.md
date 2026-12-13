@@ -87,11 +87,11 @@ dev.quokkify:testng:0.2.0
 dev.quokkify:selenide:0.2.0
 ```
 
-`dev.quokkify:bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It aligns every other published artifact to the same version, so consumers import it once and declare modules without versions. Importing the BOM is the default way to depend on Q4J.
+`dev.quokkify:q4j-bom:<version>` is a Maven BOM (`pom` packaging, no JAR). It aligns every other published artifact to the same version, so consumers import it once and declare modules without versions. Importing the BOM is the default way to depend on Q4J.
 
 ```kotlin
 dependencies {
-    implementation(platform("dev.quokkify:bom:<version>"))
+    implementation(platform("dev.quokkify:q4j-bom:<version>"))
     implementation("dev.quokkify:core")
 }
 ```
@@ -101,7 +101,7 @@ dependencies {
     <dependencies>
         <dependency>
             <groupId>dev.quokkify</groupId>
-            <artifactId>bom</artifactId>
+            <artifactId>q4j-bom</artifactId>
             <version>VERSION</version>
             <type>pom</type>
             <scope>import</scope>
