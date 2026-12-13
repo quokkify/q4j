@@ -5,7 +5,7 @@ def expectedModules = rootProject.modules.findAll { modulePath, metadata ->
     modulePath != ':bom' && metadata.publish != false
 }
 
-// Independent of the map above: what the publishing plugin is actually applied to.
+// The projects the root publishing script applied the publishing plugin to; applying the plugin elsewhere bypasses this check.
 def publishedArtifactIds = rootProject.subprojects.findAll {
     it.path != ':bom' && it.plugins.hasPlugin('com.vanniktech.maven.publish')
 }.collect { it.ext.artifactId.toString() }.sort()
@@ -50,6 +50,13 @@ def verifyBomPom = tasks.register('verifyBomPom') {
 
         def managed = allManaged.findAll { it.groupId.text() == bomGroup }
         def managedArtifactIds = managed*.artifactId*.text() as Set
+
+        def nonPlain = managed.findAll {
+            it.scope.text() || it.type.text() || it.classifier.text()
+        }*.artifactId*.text().sort()
+        if (!nonPlain.isEmpty()) {
+            failures << "dependencyManagement entries carry a scope, type or classifier: ${nonPlain.join(', ')}"
+        }
 
         def missing = (expectedArtifactIds - managedArtifactIds).sort()
         def unexpected = (managedArtifactIds - expectedArtifactIds).sort()

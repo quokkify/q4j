@@ -17,7 +17,7 @@ Generated with `quokkify/ci-kit` at `v2.12.4`. Run `copier update` to apply futu
 
 ## ⚡ Quick start
 
-Import the Q4J BOM once, then add modules from Maven Central without versions. The BOM pins every Q4J module to the same release, so modules never drift apart.
+Import the Q4J BOM once, then add modules from Maven Central without versions. The BOM aligns every Q4J module to the same release.
 
 **Gradle Kotlin DSL**
 
