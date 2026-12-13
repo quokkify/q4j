@@ -40,9 +40,15 @@ def verifyBomPom = tasks.register('verifyBomPom') {
             failures << 'POM has a dependencies element outside dependencyManagement; a BOM must only declare dependencyManagement'
         }
 
-        def managed = pom.dependencyManagement.dependencies.dependency.findAll {
-            it.groupId.text() == bomGroup
+        def allManaged = pom.dependencyManagement.dependencies.dependency
+        def thirdParty = allManaged.findAll { it.groupId.text() != bomGroup }.collect {
+            "${it.groupId.text()}:${it.artifactId.text()}"
+        }.sort()
+        if (!thirdParty.isEmpty()) {
+            failures << "dependencyManagement manages third-party artifacts, but a q4j BOM must only constrain ${bomGroup}: ${thirdParty.join(', ')}"
         }
+
+        def managed = allManaged.findAll { it.groupId.text() == bomGroup }
         def managedArtifactIds = managed*.artifactId*.text() as Set
 
         def missing = (expectedArtifactIds - managedArtifactIds).sort()
