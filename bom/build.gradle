@@ -1,5 +1,6 @@
 def bomGroup = rootProject.group.toString()
 def bomVersion = project.version.toString()
+def bomArtifactId = rootProject.modules[':bom'].artifactId
 
 def expectedModules = rootProject.modules.findAll { modulePath, metadata ->
     modulePath != ':bom' && metadata.publish != false
@@ -80,9 +81,73 @@ def verifyBomPom = tasks.register('verifyBomPom') {
     }
 }
 
+def moduleFile = layout.buildDirectory.file('publications/maven/module.json')
+
+def verifyBomModuleMetadata = tasks.register('verifyBomModuleMetadata') {
+    group = 'verification'
+    description = 'Verifies that the generated Gradle Module Metadata of the BOM pins every published Q4J module to the project version.'
+    dependsOn tasks.named('generateMetadataFileForMavenPublication')
+    inputs.file(moduleFile)
+    inputs.property('publishedArtifactIds', publishedArtifactIds)
+
+    doLast {
+        def expectedArtifactIds = publishedArtifactIds as Set
+        def metadata = new groovy.json.JsonSlurper().parse(moduleFile.get().asFile)
+        def failures = []
+
+        def component = metadata.component ?: [:]
+        if (component.group != bomGroup || component.module != bomArtifactId || component.version != bomVersion) {
+            failures << "component is ${component.group}:${component.module}:${component.version}, expected ${bomGroup}:${bomArtifactId}:${bomVersion}"
+        }
+
+        def variants = metadata.variants ?: []
+        if (variants.isEmpty()) {
+            failures << 'module metadata has no variants'
+        }
+
+        variants.each { variant ->
+            def name = variant.name
+            def category = variant.attributes?.get('org.gradle.category')
+            if (category != 'platform') {
+                failures << "variant ${name} has org.gradle.category '${category}', expected 'platform'"
+            }
+
+            ['dependencies', 'files'].findAll { variant.containsKey(it) }.each {
+                failures << "variant ${name} has '${it}'; a BOM variant must only declare dependencyConstraints"
+            }
+
+            def constraints = variant.dependencyConstraints ?: []
+            def thirdParty = constraints.findAll { it.group != bomGroup }.collect { "${it.group}:${it.module}" }.sort()
+            if (!thirdParty.isEmpty()) {
+                failures << "variant ${name} constrains third-party artifacts, but a q4j BOM must only constrain ${bomGroup}: ${thirdParty.join(', ')}"
+            }
+
+            def own = constraints.findAll { it.group == bomGroup }
+            def constrainedArtifactIds = own*.module as Set
+            def missing = (expectedArtifactIds - constrainedArtifactIds).sort()
+            def unexpected = (constrainedArtifactIds - expectedArtifactIds).sort()
+            if (!missing.isEmpty()) {
+                failures << "variant ${name} is missing published modules: ${missing.join(', ')}"
+            }
+            if (!unexpected.isEmpty()) {
+                failures << "variant ${name} has unexpected modules: ${unexpected.join(', ')}"
+            }
+
+            // Gradle writes a plain version as {"requires": ...}; any other key (strictly, prefers, rejects) means the declaration style changed.
+            own.findAll { it.version != [requires: bomVersion] }.each {
+                failures << "variant ${name}: ${it.group}:${it.module} has version ${it.version}, expected {requires=${bomVersion}}"
+            }
+        }
+
+        if (!failures.isEmpty()) {
+            throw new GradleException("${project.path} BOM module metadata is invalid:\n - ${failures.join('\n - ')}")
+        }
+    }
+}
+
 // CI runs `check -x <module>:test` and `<module>:test` for every matrix entry; `-x` fails on a missing task.
 tasks.register('test')
 
 tasks.named('check') {
-    dependsOn verifyBomPom
+    dependsOn verifyBomPom, verifyBomModuleMetadata
 }
