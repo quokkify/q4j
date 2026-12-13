@@ -10,7 +10,7 @@ Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.qu
 
 ```kotlin
 dependencies {
-    testImplementation("dev.quokkify:mongodb:0.17.0")
+    testImplementation("dev.quokkify:mongodb:0.17.1")
     testAnnotationProcessor("io.github.openfeign.querydsl:querydsl-apt:7.7:general")
 }
 ```

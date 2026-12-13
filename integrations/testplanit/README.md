@@ -8,8 +8,8 @@
 
 ```kotlin
 dependencies {
-    testImplementation("dev.quokkify:tms-testng:0.17.0")
-    testImplementation("dev.quokkify:testplanit:0.17.0")
+    testImplementation("dev.quokkify:tms-testng:0.17.1")
+    testImplementation("dev.quokkify:testplanit:0.17.1")
 }
 ```
 
