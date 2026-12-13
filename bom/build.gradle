@@ -4,7 +4,11 @@ def bomVersion = project.version.toString()
 def expectedModules = rootProject.modules.findAll { modulePath, metadata ->
     modulePath != ':bom' && metadata.publish != false
 }
-def expectedArtifactIds = expectedModules.values()*.artifactId as Set
+
+// Independent of the map above: what the publishing plugin is actually applied to.
+def publishedArtifactIds = rootProject.subprojects.findAll {
+    it.path != ':bom' && it.plugins.hasPlugin('com.vanniktech.maven.publish')
+}.collect { it.ext.artifactId.toString() }.sort()
 
 dependencies {
     constraints {
@@ -21,8 +25,10 @@ def verifyBomPom = tasks.register('verifyBomPom') {
     description = 'Verifies that the generated BOM POM pins every published Q4J module to the project version.'
     dependsOn tasks.named('generatePomFileForMavenPublication')
     inputs.file(pomFile)
+    inputs.property('publishedArtifactIds', publishedArtifactIds)
 
     doLast {
+        def expectedArtifactIds = publishedArtifactIds as Set
         def pom = new groovy.xml.XmlSlurper().parse(pomFile.get().asFile)
         def failures = []
 
