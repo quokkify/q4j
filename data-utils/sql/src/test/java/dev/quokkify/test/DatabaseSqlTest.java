@@ -1,16 +1,15 @@
 package dev.quokkify.test;
 
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 import dev.quokkify.entity.DatabaseTestUser;
@@ -29,17 +28,25 @@ import com.querydsl.core.CloseableIterator;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AllureExternalKey;
 import io.qameta.allure.AllureLifecycle;
-import io.qameta.allure.AllureResultsWriter;
 import io.qameta.allure.TmsLink;
 import io.qameta.allure.model.Attachment;
 import io.qameta.allure.model.StepResult;
-import io.qameta.allure.model.TestResult;
 import org.assertj.core.api.Assertions;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 public class DatabaseSqlTest extends BaseDatabaseTest {
+
+  /**
+   * Regression guard: the attachment tests run concurrently with each other, which used to lose
+   * attachments while the global Allure lifecycle was swapped for a capturing one.
+   */
+  private static final int ATTACHMENT_CAPTURE_INVOCATIONS = 20;
+  private static final int ATTACHMENT_CAPTURE_THREADS = 5;
+  private static final String SQL_ATTACHMENT_NAME = "SQL query";
+  private static final String ALLURE_RESULTS_DIRECTORY_PROPERTY = "allure.results.directory";
+  private static final String DEFAULT_ALLURE_RESULTS_DIRECTORY = "allure-results";
 
   private final DatabaseTestUser expectedUser = new DatabaseTestUser("Fillip", "Otlip");
   private final DatabaseTestUser updatedUser = new DatabaseTestUser("Anton", "Baton");
@@ -171,7 +178,8 @@ public class DatabaseSqlTest extends BaseDatabaseTest {
   }
 
   @TmsLink("SQL_DATABASE_ID_10")
-  @Test(description = "Check fetch attaches executed sql to allure")
+  @Test(invocationCount = ATTACHMENT_CAPTURE_INVOCATIONS, threadPoolSize = ATTACHMENT_CAPTURE_THREADS,
+      description = "Check fetch attaches executed sql to allure")
   public void checkFetchAttachesSql() {
     QDatabaseTestUser databaseTestUser = QDatabaseTestUser.databaseTestUser;
     List<String> attachments = captureSqlAttachments(() -> databaseSteps.selectDsl(databaseTestUser).fetch());
@@ -179,7 +187,8 @@ public class DatabaseSqlTest extends BaseDatabaseTest {
   }
 
   @TmsLink("SQL_DATABASE_ID_11")
-  @Test(description = "Check stream attaches executed sql to allure")
+  @Test(invocationCount = ATTACHMENT_CAPTURE_INVOCATIONS, threadPoolSize = ATTACHMENT_CAPTURE_THREADS,
+      description = "Check stream attaches executed sql to allure")
   public void checkStreamAttachesSql() {
     QDatabaseTestUser databaseTestUser = QDatabaseTestUser.databaseTestUser;
     List<String> attachments = captureSqlAttachments(() -> {
@@ -191,7 +200,8 @@ public class DatabaseSqlTest extends BaseDatabaseTest {
   }
 
   @TmsLink("SQL_DATABASE_ID_12")
-  @Test(description = "Check iterate attaches executed sql to allure")
+  @Test(invocationCount = ATTACHMENT_CAPTURE_INVOCATIONS, threadPoolSize = ATTACHMENT_CAPTURE_THREADS,
+      description = "Check iterate attaches executed sql to allure")
   public void checkIterateAttachesSql() {
     QDatabaseTestUser databaseTestUser = QDatabaseTestUser.databaseTestUser;
     List<String> attachments = captureSqlAttachments(() -> {
@@ -202,57 +212,43 @@ public class DatabaseSqlTest extends BaseDatabaseTest {
     Assertions.assertThat(attachments).singleElement().asString().containsIgnoringCase("from");
   }
 
+  /**
+   * Runs the action inside a capturing step of the current test and returns the SQL attachments it produced.
+   * The global lifecycle keeps one context per thread, so concurrent tests never see each other's steps.
+   */
   private static List<String> captureSqlAttachments(Runnable action) {
-    InMemoryResultsWriter writer = new InMemoryResultsWriter();
-    AllureLifecycle previous = Allure.getLifecycle();
-    AllureLifecycle lifecycle = new AllureLifecycle(writer);
-    Allure.setLifecycle(lifecycle);
+    AllureLifecycle lifecycle = Allure.getLifecycle();
+    Assertions.assertThat(lifecycle.getCurrentRootKey())
+        .as("allure-testng must have started a test on this thread to capture its attachments").isPresent();
+    AllureExternalKey stepKey = AllureExternalKey.random(DatabaseSqlTest.class);
+    lifecycle.startStep(stepKey, new StepResult().setName("Capture SQL attachments"));
+    List<Attachment> attachments = new ArrayList<>();
     try {
-      AllureExternalKey key = AllureExternalKey.random(DatabaseSqlTest.class);
-      lifecycle.scheduleTest(key, new TestResult().setUuid(UUID.randomUUID().toString()).setName("sql attachments capture"));
-      lifecycle.startTest(key);
-      try {
-        action.run();
-      } finally {
-        lifecycle.stopTest(key);
-        lifecycle.writeTest(key);
-      }
+      action.run();
     } finally {
-      Allure.setLifecycle(previous);
+      lifecycle.updateStep(stepKey, step -> collectSqlAttachments(step, attachments));
+      lifecycle.stopStep(stepKey);
     }
-    List<String> contents = new ArrayList<>();
-    writer.results.forEach(result -> collectSqlAttachments(result.getAttachments(), result.getSteps(), writer, contents));
-    return contents;
+    return attachments.stream().map(DatabaseSqlTest::readAttachment).toList();
   }
 
-  private static void collectSqlAttachments(List<Attachment> attachments, List<StepResult> steps,
-      InMemoryResultsWriter writer, List<String> contents) {
-    attachments.stream().filter(attachment -> "SQL query".equals(attachment.getName()))
-        .forEach(attachment -> contents.add(writer.contents.get(attachment.getSource())));
-    steps.forEach(step -> collectSqlAttachments(step.getAttachments(), step.getSteps(), writer, contents));
+  private static void collectSqlAttachments(StepResult step, List<Attachment> attachments) {
+    step.getAttachments().stream().filter(attachment -> SQL_ATTACHMENT_NAME.equals(attachment.getName()))
+        .forEach(attachments::add);
+    step.getSteps().forEach(child -> collectSqlAttachments(child, attachments));
   }
 
-  private static final class InMemoryResultsWriter implements AllureResultsWriter {
-    private final List<TestResult> results = new ArrayList<>();
-    private final Map<String, String> contents = new HashMap<>();
-
-    @Override
-    public void write(TestResult testResult) {
-      results.add(testResult);
-    }
-
-    @Override
-    public void write(io.qameta.allure.model.TestResultContainer testResultContainer) {
-      // containers are not needed
-    }
-
-    @Override
-    public void write(String source, InputStream attachment) {
-      try {
-        contents.put(source, new String(attachment.readAllBytes(), StandardCharsets.UTF_8));
-      } catch (IOException e) {
-        throw new IllegalStateException("Cannot read attachment " + source, e);
-      }
+  /**
+   * Reads attachment content written by the global lifecycle; gradle/tests.gradle sets the results directory.
+   */
+  private static String readAttachment(Attachment attachment) {
+    String resultsDirectoryName = System.getProperty(ALLURE_RESULTS_DIRECTORY_PROPERTY, DEFAULT_ALLURE_RESULTS_DIRECTORY);
+    Path resultsDirectory = Path.of(resultsDirectoryName);
+    Path source = resultsDirectory.resolve(attachment.getSource());
+    try {
+      return Files.readString(source, StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read attachment " + source, e);
     }
   }
 }
