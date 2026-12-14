@@ -1,0 +1,1 @@
+{"id":"549646902fd43857631d4568c13a1465.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableModelContractTest.resolvesDisplayedHeader","name":"Resolve typed columns by displayed headers rather than enum ordinal","status":"passed","testResultsByEnv":{"ubuntu-26-04":"cc1d5289f4770185a7525a3aea454e80"}}
