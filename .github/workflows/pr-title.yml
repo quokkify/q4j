@@ -34,7 +34,7 @@ jobs:
           fi
 
           cat <<'MSG' >&2
-          PR title must follow Conventional Commits because Release Please uses merged PR/commit titles to decide release notes.
+          PR title must follow Conventional Commits because the release uses merged PR/commit titles to decide the version and release notes.
 
           Required format:
             type(scope): short summary

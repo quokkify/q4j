@@ -270,10 +270,10 @@ The integration modules connect test lifecycle events to ReportPortal, TestRail,
 
 ## 🚀 Publishing
 
-Stable releases are signed and published through the Central Publisher Portal.
+Stable releases are signed and published through the Central Publisher Portal. Every green build of `dev` is also published as `dev-SNAPSHOT` to the Central Portal snapshot repository.
 
 ```text
-GitHub release
+release tag on main
       ↓
 validate tag and version
       ↓
@@ -284,7 +284,7 @@ sign all publications
 publish and release on Maven Central
 ```
 
-See [Maven Central publishing](docs/publishing.md) for namespace verification, required secrets, and the release workflow.
+See [Maven Central publishing](docs/publishing.md) for namespace verification, required secrets, the release workflow and snapshots.
 
 ---
 

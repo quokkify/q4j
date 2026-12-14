@@ -1,89 +1,199 @@
 name: Publish to Maven Central
 
-# Release Please creates releases with GITHUB_TOKEN, which never triggers
-# `release` events, so publication follows the Release Please run instead.
+# Three ways in:
+# - the Release workflow calls this one once the release tag exists, and opens
+#   the back-merge into dev only when publication succeeded;
+# - a green push build of dev publishes dev-SNAPSHOT to the snapshot repository;
+# - a manual run publishes an existing release tag again.
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      sha:
+        type: string
+        required: true
   workflow_run:
-    workflows: [Release Please]
+    workflows: ["Build modules"]
+    branches: [dev]
     types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Existing Q4J release tag to publish, for example v0.2.0
-        required: true
+      tag:
+        description: Existing release tag to publish again, for example v0.2.0
         type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
   resolve:
-    name: Resolve release tag
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    name: Resolve what to publish
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      channel: ${{ steps.resolve.outputs.channel }}
+      version: ${{ steps.resolve.outputs.version }}
+      ref: ${{ steps.resolve.outputs.ref }}
+      tag: ${{ steps.resolve.outputs.tag }}
     steps:
-      - name: Find the release tag on the released commit
-        id: tag
+      - name: Resolve channel, version and commit
+        id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
+          # Inside a called workflow the event is the caller's, so a release call is told apart by its inputs.
           EVENT_NAME: ${{ github.event_name }}
-          INPUT_TAG: ${{ inputs.release_tag }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_SHA: ${{ inputs.sha }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            if [[ ! "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "Expected a stable semantic release tag such as v0.2.0" >&2
+          stable='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          publish() {
+            {
+              echo "channel=$1"
+              echo "version=$2"
+              echo "tag=$3"
+              echo "ref=$4"
+            } >> "$GITHUB_OUTPUT"
+          }
+          skip() {
+            echo "::notice::No snapshot published: $1"
+            publish "" "" "" ""
+          }
+
+          if [[ -n "$INPUT_VERSION" ]]; then
+            if [[ ! "$INPUT_VERSION" =~ $stable ]]; then
+              echo "Release version must be X.Y.Z, got '$INPUT_VERSION'" >&2
               exit 1
             fi
-            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            if [[ "$INPUT_TAG" != "v$INPUT_VERSION" ]]; then
+              echo "Release tag '$INPUT_TAG' does not match version $INPUT_VERSION" >&2
+              exit 1
+            fi
+            if [[ ! "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "Release commit must be a full SHA, got '$INPUT_SHA'" >&2
+              exit 1
+            fi
+            publish release "$INPUT_VERSION" "$INPUT_TAG" "$INPUT_SHA"
             exit 0
           fi
-          refs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
-            --jq '.[] | [.ref, .object.type, .object.sha] | @tsv')"
-          tags=()
-          while IFS=$'\t' read -r ref type sha; do
-            [[ -n "$ref" ]] || continue
-            if [[ "$type" == "tag" ]]; then
-              sha="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .object.sha)"
-            fi
-            if [[ "$sha" == "$HEAD_SHA" && "${ref#refs/tags/}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              tags+=("${ref#refs/tags/}")
-            fi
-          done <<< "$refs"
-          case "${#tags[@]}" in
-            0)
-              echo "No release tag on $HEAD_SHA; nothing to publish."
-              echo "tag=" >> "$GITHUB_OUTPUT"
-              ;;
-            1)
-              echo "Release tag ${tags[0]} found on $HEAD_SHA."
-              echo "tag=${tags[0]}" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Multiple release tags on $HEAD_SHA: ${tags[*]}" >&2
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$INPUT_TAG" != v* || ! "${INPUT_TAG#v}" =~ $stable ]]; then
+              echo "Expected a stable release tag such as v0.2.0, got '$INPUT_TAG'" >&2
               exit 1
-              ;;
-          esac
+            fi
+            publish release "${INPUT_TAG#v}" "$INPUT_TAG" "refs/tags/$INPUT_TAG"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" != "workflow_run" ]]; then
+            echo "Unexpected event '$EVENT_NAME'" >&2
+            exit 1
+          fi
+          if [[ "$RUN_CONCLUSION" != "success" ]]; then
+            skip "Build modules concluded '$RUN_CONCLUSION'"
+            exit 0
+          fi
+          if [[ "$RUN_EVENT" != "push" ]]; then
+            skip "Build modules ran for '$RUN_EVENT', not a push"
+            exit 0
+          fi
+          if [[ "$RUN_BRANCH" != "dev" ]]; then
+            skip "Build modules ran on '$RUN_BRANCH', not dev"
+            exit 0
+          fi
+          if [[ "$RUN_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            skip "Build modules ran for '$RUN_REPOSITORY'"
+            exit 0
+          fi
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          if [[ "$RUN_SHA" != "$tip" ]]; then
+            skip "$RUN_SHA is no longer the tip of dev ($tip)"
+            exit 0
+          fi
+          publish snapshot dev-SNAPSHOT "" "$RUN_SHA"
 
   publish:
     name: Publish signed Q4J modules
     needs: resolve
-    if: ${{ needs.resolve.outputs.tag != '' }}
+    if: needs.resolve.outputs.channel != ''
     runs-on: ubuntu-latest
     environment: maven-central
     concurrency:
-      group: maven-central-${{ needs.resolve.outputs.tag }}
+      group: maven-central-${{ needs.resolve.outputs.channel == 'release' && needs.resolve.outputs.tag || 'snapshot' }}
       cancel-in-progress: false
     steps:
-      - name: Checkout the release tag
+      - name: Checkout the commit to publish
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          ref: ${{ needs.resolve.outputs.tag }}
+          persist-credentials: false
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Verify publication identity
+        id: identity
+        env:
+          CHANNEL: ${{ needs.resolve.outputs.channel }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          REF: ${{ needs.resolve.outputs.ref }}
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          expected="$(git rev-parse -q --verify "$REF^{commit}")" || {
+            echo "$REF does not name a commit" >&2
+            exit 1
+          }
+          test "$head" = "$expected" || {
+            echo "Checked-out commit $head is not $REF ($expected)" >&2
+            exit 1
+          }
+          case "$CHANNEL" in
+            release)
+              if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+                echo "Release version must be X.Y.Z, got '$VERSION'" >&2
+                exit 1
+              fi
+              test "$TAG" = "v$VERSION" || {
+                echo "Tag $TAG does not match version $VERSION" >&2
+                exit 1
+              }
+              tagged="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}")" || {
+                echo "Tag $TAG does not exist" >&2
+                exit 1
+              }
+              test "$tagged" = "$head" || {
+                echo "Tag $TAG points at $tagged, not at the checked-out commit $head" >&2
+                exit 1
+              }
+              # fetch-depth: 0 fetches every branch, so origin/main is in the clone.
+              git merge-base --is-ancestor "$head" refs/remotes/origin/main || {
+                echo "Tag $TAG points at $head, which is not on main; only commits merged into main are released" >&2
+                exit 1
+              }
+              ;;
+            snapshot)
+              test "$VERSION" = "dev-SNAPSHOT" || {
+                echo "Snapshot version must be dev-SNAPSHOT, got '$VERSION'" >&2
+                exit 1
+              }
+              ;;
+            *)
+              echo "Unknown channel '$CHANNEL'" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Set up Java and Gradle
         uses: quokkify/ci-kit/actions/setup-java-gradle@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
@@ -91,32 +201,12 @@ jobs:
           java-version: "21"
           distribution: temurin
 
-      - name: Verify release identity
-        id: release
-        env:
-          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "Expected a stable semantic release tag such as v0.2.0" >&2
-            exit 1
-          fi
-          version="${RELEASE_TAG#v}"
-          manifest_version="$(python3 -c 'import json; print(json.load(open(".github/release-please/manifest.json"))["."])')"
-          test "$version" = "$manifest_version" || {
-            echo "Tag $RELEASE_TAG does not match release manifest ($manifest_version)" >&2
-            exit 1
-          }
-          git tag --points-at HEAD | grep -Fxq "$RELEASE_TAG" || {
-            echo "Checked-out commit is not tagged exactly with $RELEASE_TAG" >&2
-            exit 1
-          }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
       - name: Validate Maven Central POMs
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           ./gradlew validateMavenCentralPoms \
-            -Pversion="${{ steps.release.outputs.version }}" \
+            -Pversion="$VERSION" \
             --no-daemon --console=plain
 
       - name: Validate Maven Central secrets
@@ -131,7 +221,9 @@ jobs:
           test -n "$SIGNING_IN_MEMORY_KEY" || { echo "SIGNING_IN_MEMORY_KEY is not configured" >&2; exit 1; }
 
       - name: Publish and release on Maven Central
+        if: needs.resolve.outputs.channel == 'release'
         env:
+          VERSION: ${{ needs.resolve.outputs.version }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
@@ -139,5 +231,20 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
         run: |
           ./gradlew publishAndReleaseToMavenCentral \
-            -Pversion="${{ steps.release.outputs.version }}" \
+            -Pversion="$VERSION" \
+            --no-daemon --console=plain --stacktrace
+
+      # A -SNAPSHOT version makes publishToMavenCentral upload to the Central Portal snapshot repository.
+      - name: Publish the snapshot
+        if: needs.resolve.outputs.channel == 'snapshot'
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          ./gradlew publishToMavenCentral \
+            -Pversion="$VERSION" \
             --no-daemon --console=plain --stacktrace

@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.18.0](https://github.com/quokkify/q4j/compare/v0.17.1...v0.18.0) (2026-12-14)
+
+<!-- project-toolkit:release-notes v2 source=61216718222ecf82198268a7efa0f7cd378f46e8 -->
+**At a glance:** 1 new · 8 internal
+
+### ✨ New
+
+- **bom:** keep every Q4J module on one release with a single import — **One import now keeps every Q4J module on the same release.** Import `dev.quokkify:q4j-bom` once and declare Q4J modules without a version; the BOM supplies it. Existing per-module declarations with explicit versions keep working unchanged. ([#966](https://github.com/quokkify/q4j/pull/966))
+  ```kotlin
+  dependencies {
+      testImplementation(platform("dev.quokkify:q4j-bom:<version>"))
+      testImplementation("dev.quokkify:testng")
+      testImplementation("dev.quokkify:rest-assured")
+  }
+  ```
+
+<details><summary>Internal changes (8 PRs)</summary>
+
+**Dependencies**
+
+- actions/setup-node 949feb2 → 8fccf15 ([#970](https://github.com/quokkify/q4j/pull/970))
+- curlimages/curl 8.23.0 → 8.24.0 ([#968](https://github.com/quokkify/q4j/pull/968))
+- gradle 9.9.3 → 9.9.4 ([#967](https://github.com/quokkify/q4j/pull/967))
+
+**Maintenance**
+
+- **allure:** publish Pages with the plugin command ([#975](https://github.com/quokkify/q4j/pull/975))
+- **release:** release through the dev to main branch flow ([#976](https://github.com/quokkify/q4j/pull/976))
+- **template:** update shared project template ([#972](https://github.com/quokkify/q4j/pull/972)–[#974](https://github.com/quokkify/q4j/pull/974))
+
+</details>
+
 ## [0.17.1](https://github.com/quokkify/q4j/compare/v0.17.0...v0.17.1) (2026-12-13)
 
 <!-- project-toolkit:release-notes v2 -->
