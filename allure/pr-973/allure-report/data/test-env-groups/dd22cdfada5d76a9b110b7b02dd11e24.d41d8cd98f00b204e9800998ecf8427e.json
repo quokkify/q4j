@@ -1,0 +1,1 @@
+{"id":"dd22cdfada5d76a9b110b7b02dd11e24.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testplanit.services.TestPlanItFeignClientTest.requiresUrlAndToken","name":"The client is not created without URL or token","status":"passed","testResultsByEnv":{"ubuntu-26-04":"b58736a62333068a19bbff3d98e6bf50"}}
