@@ -294,6 +294,69 @@ class PublishWorkflowContractTest(unittest.TestCase):
         broken["jobs"]["back-merge"]["needs"] = ["tag-release"]
         self.assertIn("release.yml: back-merge must need publish", publish_workflow_errors(self.publish, broken))
 
+    def test_back_merge_after_a_failed_publication_is_rejected(self):
+        for condition in ("always()", "always() && needs.tag-release.outputs.released == 'true'"):
+            with self.subTest(condition=condition):
+                broken = copy.deepcopy(self.release)
+                broken["jobs"]["back-merge"]["if"] = condition
+                errors = publish_workflow_errors(self.publish, broken)
+                self.assertIn("release.yml: back-merge must run only after publish succeeded or was skipped", errors)
+
+    def test_publish_call_without_released_condition_is_rejected(self):
+        broken = copy.deepcopy(self.release)
+        del broken["jobs"]["publish"]["if"]
+        errors = publish_workflow_errors(self.publish, broken)
+        self.assertIn("release.yml: job publish must run only when tag-release released", errors)
+
+    def test_secret_in_workflow_env_is_rejected(self):
+        broken = copy.deepcopy(self.publish)
+        broken["env"] = {"KEY": "${{ secrets.SIGNING_IN_MEMORY_KEY }}"}
+        self.assertIn("workflow: env reads a secret", publish_workflow_errors(broken, self.release))
+
+    def test_secret_in_publish_job_env_is_rejected(self):
+        broken = copy.deepcopy(self.publish)
+        broken["jobs"]["publish"]["env"] = {"KEY": "${{ secrets.SIGNING_IN_MEMORY_KEY }}"}
+        self.assertIn("publish: job env reads a secret", publish_workflow_errors(broken, self.release))
+
+    def test_secret_in_another_job_is_rejected(self):
+        broken = copy.deepcopy(self.publish)
+        broken["jobs"]["extra"] = {
+            "runs-on": "ubuntu-latest",
+            "steps": [{"run": "true", "env": {"KEY": "${{ secrets.MAVEN_CENTRAL_PASSWORD }}"}}],
+        }
+        self.assertIn("extra: reads a secret", publish_workflow_errors(broken, self.release))
+
+    def test_broader_workflow_permissions_are_rejected(self):
+        for permissions in ("write-all", "read-all", {"contents": "write"}, {"contents": "read", "id-token": "write"}):
+            with self.subTest(permissions=permissions):
+                broken = copy.deepcopy(self.publish)
+                broken["permissions"] = permissions
+                errors = publish_workflow_errors(broken, self.release)
+                self.assertIn("workflow: permissions must be contents: read", errors)
+
+    def test_broader_job_permissions_are_rejected(self):
+        for job in ("resolve", "publish"):
+            for permissions in ("write-all", {"contents": "write"}, {"packages": "read"}):
+                with self.subTest(job=job, permissions=permissions):
+                    broken = copy.deepcopy(self.publish)
+                    broken["jobs"][job]["permissions"] = permissions
+                    errors = publish_workflow_errors(broken, self.release)
+                    self.assertIn(f"{job}: permissions grant more than contents: read", errors)
+
+    def test_narrower_job_permissions_are_accepted(self):
+        broken = copy.deepcopy(self.publish)
+        broken["jobs"]["resolve"]["permissions"] = {"contents": "read"}
+        broken["jobs"]["publish"]["permissions"] = {"contents": "none"}
+        self.assertEqual(publish_workflow_errors(broken, self.release), [])
+
+    def test_action_before_identity_check_is_rejected(self):
+        broken = copy.deepcopy(self.publish)
+        steps = broken["jobs"]["publish"]["steps"]
+        identity = next(index for index, step in enumerate(steps) if step.get("id") == "identity")
+        steps.insert(identity, {"name": "Early Gradle", "uses": "gradle/actions/setup-gradle@v5"})
+        errors = publish_workflow_errors(broken, self.release)
+        self.assertIn("publish: step 'Early Gradle' uses an action before the identity check", errors)
+
 
 def run_script(script: str, env: dict[str, str], cwd: Path, path_prefix: Path | None = None) -> tuple[int, dict[str, str], str]:
     """Run a workflow `run:` script with bash the way Actions does; return exit code, outputs and stderr."""
@@ -441,6 +504,14 @@ class IdentityBehaviourTest(unittest.TestCase):
         subprocess.run(["git", *identity, "tag", "-a", "-m", "v0.18.0", "v0.18.0"], **git)
         subprocess.run(["git", *identity, "commit", "-q", "--allow-empty", "-m", "second"], **git)
         self.head = subprocess.run(["git", "rev-parse", "HEAD"], **git, text=True).stdout.strip()
+        # The checkout with fetch-depth: 0 fetches every branch to refs/remotes/origin/*; main holds both commits.
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", self.head], **git)
+        # A tagged commit that never reached main.
+        subprocess.run(["git", *identity, "checkout", "-q", "-b", "side", self.tagged], **git)
+        subprocess.run(["git", *identity, "commit", "-q", "--allow-empty", "-m", "side"], **git)
+        self.side = subprocess.run(["git", "rev-parse", "HEAD"], **git, text=True).stdout.strip()
+        subprocess.run(["git", *identity, "tag", "-a", "-m", "v0.99.0", "v0.99.0"], **git)
+        subprocess.run(["git", "checkout", "-q", self.head], **git)
         self.git = git
 
     def check(self, **env: str) -> tuple[int, str]:
@@ -495,6 +566,28 @@ class IdentityBehaviourTest(unittest.TestCase):
     def test_snapshot_at_another_commit_fails(self):
         code, log = self.check(CHANNEL="snapshot", VERSION="dev-SNAPSHOT", TAG="", REF=self.tagged)
         self.assertNotEqual(code, 0, log)
+
+    def test_tag_on_the_tip_of_main_passes(self):
+        subprocess.run(["git", "tag", "v0.18.1"], **self.git)
+        code, log = self.check(CHANNEL="release", VERSION="0.18.1", TAG="v0.18.1", REF="refs/tags/v0.18.1")
+        self.assertEqual(code, 0, log)
+
+    def test_tag_on_a_commit_not_on_main_fails(self):
+        subprocess.run(["git", "checkout", "-q", self.side], **self.git)
+        code, log = self.check(CHANNEL="release", VERSION="0.99.0", TAG="v0.99.0", REF="refs/tags/v0.99.0")
+        self.assertNotEqual(code, 0, log)
+        self.assertIn("not on main", log)
+
+    def test_release_without_main_in_the_clone_fails(self):
+        subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/main"], **self.git)
+        self.checkout_tagged()
+        code, log = self.check(CHANNEL="release", VERSION="0.18.0", TAG="v0.18.0", REF=self.tagged)
+        self.assertNotEqual(code, 0, log)
+
+    def test_snapshot_does_not_require_main(self):
+        subprocess.run(["git", "checkout", "-q", self.side], **self.git)
+        code, log = self.check(CHANNEL="snapshot", VERSION="dev-SNAPSHOT", TAG="", REF=self.side)
+        self.assertEqual(code, 0, log)
 
     def test_unknown_channel_fails(self):
         code, log = self.check(CHANNEL="", VERSION="dev-SNAPSHOT", TAG="", REF=self.head)

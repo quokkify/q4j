@@ -32,6 +32,13 @@ RELEASE_GROUP = "maven-central-${{ needs.resolve.outputs.channel == 'release' &&
 CHECKOUT_REF = "${{ needs.resolve.outputs.ref }}"
 IDENTITY_STEP = "identity"
 RELEASE_UPLOAD = "publishAndReleaseToMavenCentral"
+WORKFLOW_PERMISSIONS = {"contents": "read"}
+# The rendered conditions of the Release workflow's publish and back-merge jobs.
+PUBLISH_CALL_IF = "needs.tag-release.outputs.released == 'true'"
+BACK_MERGE_IF = (
+    "always() && needs.tag-release.outputs.released == 'true' "
+    "&& (needs.publish.result == 'success' || needs.publish.result == 'skipped')"
+)
 SNAPSHOT_UPLOAD = "publishToMavenCentral"
 SECRET = re.compile(r"\$\{\{\s*secrets\.")
 EXPRESSION = re.compile(r"\$\{\{")
@@ -137,6 +144,16 @@ def _reads_secret(value: object) -> bool:
     return SECRET.search(yaml.safe_dump(value)) is not None
 
 
+def _within_contents_read(permissions: object) -> bool:
+    """True when job permissions grant at most contents: read."""
+    if not isinstance(permissions, dict):
+        return False
+    return all(
+        level == "none" or (scope == "contents" and level == "read")
+        for scope, level in permissions.items()
+    )
+
+
 def _step_name(step: dict) -> str:
     return step.get("name") or step.get("id") or step.get("uses") or "<unnamed>"
 
@@ -150,9 +167,17 @@ def publish_workflow_errors(publish: dict, release: dict) -> list[str]:
             if EXPRESSION.search(step.get("run", "")):
                 errors.append(f"{job_name}: step '{_step_name(step)}' interpolates an expression into run")
 
+    if _reads_secret(publish.get("env", {})):
+        errors.append("workflow: env reads a secret")
+    if publish.get("permissions") != WORKFLOW_PERMISSIONS:
+        errors.append("workflow: permissions must be contents: read")
+    for job_name, job in jobs.items():
+        if "permissions" in job and not _within_contents_read(job["permissions"]):
+            errors.append(f"{job_name}: permissions grant more than contents: read")
+        if job_name != "publish" and _reads_secret(job):
+            errors.append(f"{job_name}: reads a secret")
+
     resolve = jobs.get("resolve", {})
-    if _reads_secret(resolve):
-        errors.append("resolve: reads a secret")
     if sorted(resolve.get("outputs", {})) != ["channel", "ref", "tag", "version"]:
         errors.append("resolve: outputs must be channel, version, ref and tag")
 
@@ -185,7 +210,11 @@ def publish_workflow_errors(publish: dict, release: dict) -> list[str]:
             errors.append("publish: checkout must set persist-credentials: false")
         if options.get("fetch-depth") != 0:
             errors.append("publish: checkout must fetch tags with fetch-depth: 0")
+    if _reads_secret(job.get("env", {})):
+        errors.append("publish: job env reads a secret")
     for step in steps[:identity]:
+        if "uses" in step and "actions/checkout" not in step["uses"]:
+            errors.append(f"publish: step '{_step_name(step)}' uses an action before the identity check")
         if "gradlew" in step.get("run", ""):
             errors.append(f"publish: step '{_step_name(step)}' runs Gradle before the identity check")
         if _reads_secret(step):
@@ -216,10 +245,14 @@ def publish_workflow_errors(publish: dict, release: dict) -> list[str]:
     call = release.get("jobs", {}).get("publish", {})
     if call.get("uses") != f"./{PUBLISH_WORKFLOW_PATH}" or call.get("secrets") != "inherit":
         errors.append("release.yml: job publish must call the publish workflow")
+    if call.get("if") != PUBLISH_CALL_IF:
+        errors.append("release.yml: job publish must run only when tag-release released")
     elif sorted(call.get("with", {})) != ["sha", "tag", "version"]:
         errors.append("release.yml: job publish must pass version, tag and sha")
     if "publish" not in (release.get("jobs", {}).get("back-merge", {}).get("needs") or []):
         errors.append("release.yml: back-merge must need publish")
+    if release.get("jobs", {}).get("back-merge", {}).get("if") != BACK_MERGE_IF:
+        errors.append("release.yml: back-merge must run only after publish succeeded or was skipped")
     return errors
 
 

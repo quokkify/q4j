@@ -177,6 +177,11 @@ jobs:
                 echo "Tag $TAG points at $tagged, not at the checked-out commit $head" >&2
                 exit 1
               }
+              # fetch-depth: 0 fetches every branch, so origin/main is in the clone.
+              git merge-base --is-ancestor "$head" refs/remotes/origin/main || {
+                echo "Tag $TAG points at $head, which is not on main; only commits merged into main are released" >&2
+                exit 1
+              }
               ;;
             snapshot)
               test "$VERSION" = "dev-SNAPSHOT" || {

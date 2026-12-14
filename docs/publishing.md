@@ -17,7 +17,7 @@
 2. Confirm that the `dev.quokkify` namespace is verified through ownership of `quokkify.dev`.
 3. Generate a Central Portal user token.
 4. Create a GPG signing key and distribute its public key to a public keyserver.
-5. Keep the protected GitHub environment named `maven-central`.
+5. Keep the GitHub environment named `maven-central` and restrict its **Deployment branches and tags** to the branches `dev` and `main`: snapshots deploy from `dev`, releases from `main`, and manual runs start from `dev`. Without that restriction, a workflow started from any branch can read the environment secrets.
 6. Add the following environment secrets:
 
 | Secret                           | Required        | Purpose                                |
@@ -42,10 +42,10 @@ Q4J releases through the branch flow of the shared toolkit, described in the "Re
 4. The Release workflow then calls [Publish to Maven Central](../.github/workflows/publish-maven-central.yml) with the version, the tag and the tagged commit.
 5. Only when publication succeeded does it open `back-merge/vX.Y.Z` into `dev`, which merges by itself.
 
-If publication fails, the back-merge does not start. Recover in either way:
+If publication fails, the back-merge does not start. How to recover depends on whether the upload went through:
 
-- open the failed Release run and choose **Re-run failed jobs**: publication runs again, then the back-merge;
-- dispatch **Publish to Maven Central** manually with the existing release tag, for example `v0.2.0`, then re-run the back-merge job of the Release run.
+- **The upload did not finish** (the run failed before or during the upload, and the version is not on Central): open the failed Release run and choose **Re-run failed jobs**. Publication runs again, then the back-merge.
+- **The version is already on Central** (the upload or the release went through before the job failed), or you published it with a manual run of **Publish to Maven Central** and the tag, for example `v0.2.0`: do not re-run the Release run. A re-run would upload the same version again, which Central rejects, and the back-merge stays skipped. Do the back-merge by hand as the "When a job fails" table of [ci-kit.md](ci-kit.md#when-a-job-fails) describes for a pending back-merge: create `back-merge/vX.Y.Z` at `origin/main` with an empty commit `chore(release): back-merge X.Y.Z`, push it, open its pull request into `dev` and merge it with a merge commit.
 
 ```text
 Release run on main (or manual run with a tag)
@@ -72,6 +72,7 @@ The workflow rejects, before any Gradle task runs:
 - a malformed, prerelease or missing tag;
 - a tag that is not `v` followed by the release version;
 - a tag that does not point at the checked-out commit;
+- a tag on a commit that is not on `main`;
 
 and, before the upload, missing Central Portal credentials or signing material. Two runs for the same tag never run at the same time.
 
