@@ -1,1 +1,22 @@
 schema_version: 1
+flow: branch
+bump_minor_pre_major: true
+release_types:
+  - "feat"
+  - "fix"
+  - "deps"
+  - "docs"
+  - "perf"
+  - "refactor"
+version_files:
+  - path: "common-utils/**/README.md"
+    kind: "annotated"
+  - path: "data-utils/**/README.md"
+    kind: "annotated"
+  - path: "integrations/**/README.md"
+    kind: "annotated"
+  - path: "testng-extensions/README.md"
+    kind: "annotated"
+publish_workflow: ".github/workflows/publish-maven-central.yml"
+publish_permissions:
+  contents: "read"

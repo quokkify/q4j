@@ -7,6 +7,7 @@
 - ✅ Sources and Javadoc included for every library module (the BOM is POM-only)
 - ✅ Every publication is signed
 - ✅ Releases are validated against an existing Git tag
+- ✅ Every green build of `dev` is published as `dev-SNAPSHOT`
 
 ---
 
@@ -33,25 +34,29 @@ Never commit Central credentials or private signing material to the repository.
 
 ## 🤖 Release workflow
 
-The [Publish to Maven Central](../.github/workflows/publish-maven-central.yml) workflow starts automatically after every successful **Release Please** run on `main`. It looks for a stable `vMAJOR.MINOR.PATCH` tag on the commit that run processed: when the run cut a release, the tag is there and publication proceeds; otherwise the workflow ends without publishing.
+Q4J releases through the branch flow of the shared toolkit, described in the "Releasing" chapter of [ci-kit.md](ci-kit.md). Work lands on `dev`; `main` holds the last release.
 
-Release Please creates releases with `GITHUB_TOKEN`, and GitHub does not start workflows from events made with that token, so the workflow follows the Release Please run instead of the `release` event.
+1. Run the **Release** workflow on `dev`. It pushes `release/X.Y.Z` with the commit `chore(release): X.Y.Z` (the new `CHANGELOG.md` section and the module README versions) and opens the pull request `Release X.Y.Z` into `main`.
+2. Review the notes and merge the pull request with a **merge commit**.
+3. The push to `main` tags the merge commit `vX.Y.Z` and creates the GitHub Release.
+4. The Release workflow then calls [Publish to Maven Central](../.github/workflows/publish-maven-central.yml) with the version, the tag and the tagged commit.
+5. Only when publication succeeded does it open `back-merge/vX.Y.Z` into `dev`, which merges by itself.
 
-If publication fails, recover in either way:
+If publication fails, the back-merge does not start. Recover in either way:
 
-- open the failed run and choose **Re-run failed jobs**;
-- dispatch the workflow manually with the existing release tag, for example `v0.2.0`.
-
-Publication only starts after a **successful** Release Please run on the tagged commit. If that run failed after tagging, a later successful run on a newer commit will not publish the release: re-run the failed Release Please run, or dispatch this workflow with the tag.
+- open the failed Release run and choose **Re-run failed jobs**: publication runs again, then the back-merge;
+- dispatch **Publish to Maven Central** manually with the existing release tag, for example `v0.2.0`, then re-run the back-merge job of the Release run.
 
 ```text
-Release Please run on main (or manual tag)
+Release run on main (or manual run with a tag)
         ↓
-find the release tag on the released commit
+check out the tagged commit
         ↓
-validate stable vMAJOR.MINOR.PATCH format
+validate the stable X.Y.Z version and the vX.Y.Z tag
         ↓
-match the tag to the release manifest and checked-out commit
+check that the tag points at the checked-out commit
+        ↓
+validate the POMs and the Central Portal secrets
         ↓
 build 38 module publications
         ↓
@@ -62,12 +67,43 @@ sign and publish one Central deployment
 release on Maven Central
 ```
 
-The workflow rejects:
+The workflow rejects, before any Gradle task runs:
 
-- malformed or prerelease tags;
-- a tag whose version differs from `.github/release-please/manifest.json`;
-- a checkout that does not point at the requested tag;
-- missing Central Portal credentials or signing material.
+- a malformed, prerelease or missing tag;
+- a tag that is not `v` followed by the release version;
+- a tag that does not point at the checked-out commit;
+
+and, before the upload, missing Central Portal credentials or signing material. Two runs for the same tag never run at the same time.
+
+---
+
+## 🌙 Snapshots
+
+After every green **Build modules** run for a push to `dev`, the publish workflow uploads that commit as `dev-SNAPSHOT` to the Central Portal snapshot repository. It publishes nothing when the build failed, ran for another branch or repository, or built a commit that is no longer the tip of `dev`. Snapshots never create tags or GitHub Releases, and a snapshot and a release never cancel each other.
+
+Coordinates:
+
+```text
+dev.quokkify:<module>:dev-SNAPSHOT
+```
+
+Snapshots are not on Maven Central; add the snapshot repository:
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        mavenContent { snapshotsOnly() }
+    }
+}
+
+dependencies {
+    implementation(platform("dev.quokkify:q4j-bom:dev-SNAPSHOT"))
+    implementation("dev.quokkify:core")
+}
+```
+
+The `dev.quokkify` namespace must have snapshots enabled in the Central Portal (**Namespaces** → **Enable SNAPSHOTs**); otherwise the upload is rejected.
 
 ---
 
@@ -116,7 +152,7 @@ After publication, the artifacts are available from Maven Central and searchable
 
 ## 🧪 Local publication validation
 
-Local builds use the manifest version with `-SNAPSHOT`. A stable version is supplied only by the release workflow.
+Without `-Pversion`, builds use the version `dev-SNAPSHOT`. A release version is supplied only by the publish workflow.
 
 Generate every Maven POM without contacting Central:
 
