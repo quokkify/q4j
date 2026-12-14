@@ -10,7 +10,7 @@ Add the module from [Maven Central](https://central.sonatype.com/artifact/dev.qu
 
 ```kotlin
 dependencies {
-    implementation("dev.quokkify:core:0.17.1")
+    implementation("dev.quokkify:core:0.18.0")
 }
 ```
 

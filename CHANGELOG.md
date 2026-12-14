@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.18.0](https://github.com/quokkify/q4j/compare/v0.17.1...v0.18.0) (2026-12-14)
+
+
+### ✨ Features
+
+* **bom:** keep every Q4J module on one release with a single import ([#966](https://github.com/quokkify/q4j/issues/966)) ([9a116b8](https://github.com/quokkify/q4j/commit/9a116b868c0dbbe0bccf2bbc23a39e281fec9e1e))
+
+
+### 📦 Dependencies
+
+* **curl:** update curlimages/curl docker tag to v8.24.0 ([#968](https://github.com/quokkify/q4j/issues/968)) ([17c8736](https://github.com/quokkify/q4j/commit/17c87369910776ea111cf4c248db8e6f27c1ce42))
+* **github-actions:** update actions/setup-node digest to 8fccf15 ([#970](https://github.com/quokkify/q4j/issues/970)) ([f7d2d8a](https://github.com/quokkify/q4j/commit/f7d2d8a05327625bacb1bdefa5a3e3f41eb140ca))
+* **gradle-wrapper:** update gradle to v9.9.4 ([#967](https://github.com/quokkify/q4j/issues/967)) ([6462fb0](https://github.com/quokkify/q4j/commit/6462fb0718617004b50f144776392ccda5146205))
+
 ## [0.17.1](https://github.com/quokkify/q4j/compare/v0.17.0...v0.17.1) (2026-12-13)
 
 <!-- project-toolkit:release-notes v2 -->
