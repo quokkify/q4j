@@ -86,7 +86,7 @@ jobs:
           ref: ${{ needs.resolve.outputs.tag }}
 
       - name: Set up Java and Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
+        uses: quokkify/ci-kit/actions/setup-java-gradle@d9c859d71ec02a4b766e16855bd58889416dc27e # v4.5.2
         with:
           java-version: "21"
           distribution: temurin
