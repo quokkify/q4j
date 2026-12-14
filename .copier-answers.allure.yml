@@ -19,4 +19,4 @@ allure_source: external
 module: allure
 project_name: Q4J
 toolkit_version: v4.6.0
-allure_pages_publisher: action
+allure_pages_publisher: plugin
