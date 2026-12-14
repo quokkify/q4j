@@ -1,0 +1,1 @@
+{"id":"34cc322a05aabed07e7bf2719f91a3e1.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.SingleThreadInParallelTest.testSingleThreadTestsRunAfterConcurrentTestsByDefault","name":"Single thread tests start after the concurrent tests by default","status":"passed","testResultsByEnv":{"ubuntu-26-04":"2b5ab0d4a7205c6c532f3fe6385efa48"}}
