@@ -1,0 +1,1 @@
+{"id":"d40ca863b27e05da07c54a2a964fb88a.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.TableQueryContractTest.supportsStringKeysOnlyWithExplicitResolver","name":"String headers require an explicit identity resolver","status":"passed","testResultsByEnv":{"ubuntu-26-04":"1bc8f37655c3118a0f823f7aa2f8fcba"}}

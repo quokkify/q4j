@@ -1,0 +1,1 @@
+{"id":"c953f66652539114a3284a2f7f76746d.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.SqlConverterTest.checkInWithNumericCollection","name":"IN: numeric collection should render without quotes","status":"passed","testResultsByEnv":{"ubuntu-26-04":"d156e34d8362f0db1e847a7a6e6f12d5"}}
