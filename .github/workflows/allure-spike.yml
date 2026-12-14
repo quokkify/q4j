@@ -1,0 +1,62 @@
+name: Allure spike
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: write
+
+jobs:
+  spike:
+    name: Allure action spike
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "22"
+
+      - name: Prepare Java/Gradle
+        uses: quokkify/ci-kit/actions/setup-java-gradle@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
+        with:
+          java-version: "21"
+          dependency-cache-mode: restore
+
+      - name: Run tests
+        uses: quokkify/ci-kit/actions/gradle-retry@80a2e9ad88d8fda79c927cad30aeb3b211e98d0f # v4.5.1
+        with:
+          command: "./gradlew :common-utils:jwt:test --no-daemon --warning-mode all --console=plain"
+
+      - name: Generate Allure report
+        run: |
+          cat > allurerc.spike.mjs <<'CFG'
+          export default {
+            name: "Spike",
+            output: "./allure-report",
+            plugins: { awesome: { options: { reportName: "Spike report", singleFile: false } } },
+          };
+          CFG
+          npx --yes allure@3.34.1 generate common-utils/jwt/build/allure-results --config allurerc.spike.mjs
+          test -f allure-report/index.html
+
+      - name: Publish report to gh-pages
+        uses: quokkify/gh-pages-subdir-action@71cecf2eff835ddbf4c582d320d38cb7d6032ee1 # v0.1.2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          publish-dir: allure-report
+          destination-dir: allure/spike-${{ github.event.pull_request.number }}
+          branch: gh-pages
+
+      - name: Allure action
+        uses: allure-framework/allure-action@af095ddc06c6b9767d2989c43a4c5b18769f21c3 # v0.13.0
+        with:
+          report-directory: allure-report
+          remote-href: https://quokkify.github.io/q4j/allure/spike-${{ github.event.pull_request.number }}/
