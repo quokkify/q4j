@@ -2,17 +2,33 @@
 
 ## [0.18.0](https://github.com/quokkify/q4j/compare/v0.17.1...v0.18.0) (2026-12-14)
 
+<!-- project-toolkit:release-notes v2 -->
+**At a glance:** 1 new · 6 internal
 
-### ✨ Features
+### ✨ New
 
-* **bom:** keep every Q4J module on one release with a single import ([#966](https://github.com/quokkify/q4j/issues/966)) ([9a116b8](https://github.com/quokkify/q4j/commit/9a116b868c0dbbe0bccf2bbc23a39e281fec9e1e))
+- **bom:** keep every Q4J module on one release with a single import — **One import now keeps every Q4J module on the same release.** Import `dev.quokkify:q4j-bom` once and declare Q4J modules without a version; the BOM supplies it. Existing per-module declarations with explicit versions keep working unchanged. ([#966](https://github.com/quokkify/q4j/pull/966))
+  ```kotlin
+  dependencies {
+      testImplementation(platform("dev.quokkify:q4j-bom:<version>"))
+      testImplementation("dev.quokkify:testng")
+      testImplementation("dev.quokkify:rest-assured")
+  }
+  ```
 
+<details><summary>Internal changes (6 PRs)</summary>
 
-### 📦 Dependencies
+**Dependencies**
 
-* **curl:** update curlimages/curl docker tag to v8.24.0 ([#968](https://github.com/quokkify/q4j/issues/968)) ([17c8736](https://github.com/quokkify/q4j/commit/17c87369910776ea111cf4c248db8e6f27c1ce42))
-* **github-actions:** update actions/setup-node digest to 8fccf15 ([#970](https://github.com/quokkify/q4j/issues/970)) ([f7d2d8a](https://github.com/quokkify/q4j/commit/f7d2d8a05327625bacb1bdefa5a3e3f41eb140ca))
-* **gradle-wrapper:** update gradle to v9.9.4 ([#967](https://github.com/quokkify/q4j/issues/967)) ([6462fb0](https://github.com/quokkify/q4j/commit/6462fb0718617004b50f144776392ccda5146205))
+- actions/setup-node 949feb2 → 8fccf15 ([#970](https://github.com/quokkify/q4j/pull/970))
+- curlimages/curl 8.23.0 → 8.24.0 ([#968](https://github.com/quokkify/q4j/pull/968))
+- gradle 9.9.3 → 9.9.4 ([#967](https://github.com/quokkify/q4j/pull/967))
+
+**Maintenance**
+
+- **template:** update shared project template ([#972](https://github.com/quokkify/q4j/pull/972)–[#974](https://github.com/quokkify/q4j/pull/974))
+
+</details>
 
 ## [0.17.1](https://github.com/quokkify/q4j/compare/v0.17.0...v0.17.1) (2026-12-13)
 
