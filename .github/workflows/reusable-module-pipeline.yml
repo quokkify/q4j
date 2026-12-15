@@ -52,13 +52,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🧱 Build (check, no tests)
-        uses: quokkify/ci-kit/actions/gradle-retry@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/gradle-retry@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           command: "./gradlew ${{ inputs.module }}:check -x ${{ inputs.module }}:test --warning-mode all --console=plain"
 
@@ -89,14 +89,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🟢 Start Infra with health lifecycle
         if: ${{ inputs.profile != 'none' }}
-        uses: quokkify/ci-kit/actions/compose-up@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/compose-up@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           compose-files: |
             tools/environment/docker/docker-compose.yml
@@ -108,7 +108,7 @@ jobs:
           timeout-seconds: "120"
 
       - name: 🚀 Run tests
-        uses: quokkify/ci-kit/actions/gradle-retry@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/gradle-retry@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           command: "tools/scripts/ci/with-test-env.sh ./gradlew ${{ inputs.module }}:test --warning-mode all --console=plain"
 
