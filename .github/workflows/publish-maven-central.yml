@@ -196,7 +196,7 @@ jobs:
           esac
 
       - name: Set up Java and Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@7c066d65d0d3c816538d060480f2975f9dfdbf87 # v4.6.1
         with:
           java-version: "21"
           distribution: temurin
