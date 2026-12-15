@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.18.1](https://github.com/quokkify/q4j/compare/v0.18.0...v0.18.1) (2026-12-15)
+
+<!-- project-toolkit:release-notes v2 source=c64d44e1bcaa9fd038e8846c446101f6e41ddc15 -->
+**At a glance:** 1 internal
+
+<details><summary>Internal changes (1 PR)</summary>
+
+**Dependencies**
+
+- traefik v3.8.0 → v3.8.1 ([#979](https://github.com/quokkify/q4j/pull/979))
+
+</details>
+
 ## [0.18.0](https://github.com/quokkify/q4j/compare/v0.17.1...v0.18.0) (2026-12-14)
 
 <!-- project-toolkit:release-notes v2 source=61216718222ecf82198268a7efa0f7cd378f46e8 -->
