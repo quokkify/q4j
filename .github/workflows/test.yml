@@ -61,14 +61,14 @@ jobs:
 
       - name: 🔨Prepare Java/Gradle
         id: setup-java-gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           java-version: "21"
           dependency-cache-mode: warm
           dependency-cache-save: always
 
       - name: 📥 Resolve all Gradle dependencies
-        uses: quokkify/ci-kit/actions/gradle-retry@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/gradle-retry@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           command: ${{ steps.setup-java-gradle.outputs.resolve-dependencies-command }}
 
@@ -92,13 +92,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🧱 Build (check, no tests)
-        uses: quokkify/ci-kit/actions/gradle-retry@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/gradle-retry@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           command: "./gradlew ${{ matrix.module }}:check -x ${{ matrix.module }}:test --warning-mode all --console=plain"
 
@@ -133,13 +133,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: 🔨Prepare Java/Gradle
-        uses: quokkify/ci-kit/actions/setup-java-gradle@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/setup-java-gradle@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           java-version: "21"
           dependency-cache-mode: restore
 
       - name: 🚀 Run tests
-        uses: quokkify/ci-kit/actions/gradle-retry@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/gradle-retry@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           command: "./gradlew ${{ matrix.module }}:test --no-daemon --warning-mode all --console=plain --stacktrace"
         env:
@@ -525,10 +525,10 @@ jobs:
   #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
   #
   #     - name: 🔨Prepare Java/Gradle
-  #       uses: quokkify/ci-kit/actions/setup-java-gradle@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+  #       uses: quokkify/ci-kit/actions/setup-java-gradle@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
   #
   #     - name: 🟢 Start Infra with health lifecycle
-  #       uses: quokkify/ci-kit/actions/compose-up@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+  #       uses: quokkify/ci-kit/actions/compose-up@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
   #       with:
   #         compose-files: |
   #           tools/environment/docker/docker-compose.yml
