@@ -1,0 +1,10 @@
+
+    select
+        ce1_0.id,
+        ce1_0.name 
+    from
+        ConsumerEntity ce1_0 
+    where
+        ce1_0.name='acme' 
+    fetch
+        first 1 rows only
