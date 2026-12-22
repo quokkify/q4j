@@ -35,7 +35,7 @@ if [[ "${CI:-}" == "true" ]]; then
   tmp_config="$(mktemp)"
   render_config "$CONFIG_PATH" "$tmp_config"
   # renovate: datasource=docker depName=busybox
-  cat "$tmp_config" | docker run --rm -i -v "${SELENIUM_GRID_MOUNT}":/opt/selenium/config.d busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4 \
+  cat "$tmp_config" | docker run --rm -i -v "${SELENIUM_GRID_MOUNT}":/opt/selenium/config.d busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5 \
     sh -c "mkdir -p /opt/selenium/config.d && cat > /opt/selenium/config.d/config.toml"
   rm -f "$tmp_config"
   export SELENIUM_GRID_MOUNT
