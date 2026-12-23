@@ -72,7 +72,7 @@ services:
 
   zookeeper:
     profiles: [messaging]
-    image: zookeeper:3.10@sha256:43d5d54d5298aa5a3cc045395c0018cfe7f889492f7483db6f350f3297ff11b7
+    image: zookeeper:3.10@sha256:e77e33de6270b455200e45c331aa247df422b1c4b9b7ee82767899daaf49be69
 
   rabbitmq:
     profiles: [rabbitmq]
