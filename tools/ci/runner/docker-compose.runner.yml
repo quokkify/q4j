@@ -11,7 +11,7 @@ services:
       - dind-data:/var/lib/docker
 
   runner:
-    image: myoung34/github-runner:2.339.0@sha256:1a92e729a02f458e5a44b30204d3c28ba69b2132167d61b6bed79f65575eafd0
+    image: myoung34/github-runner:2.339.1@sha256:4f5befff1028cd1d96b2c751f7514ed86caaf63f178cca3d585b3d5b0a112227
     depends_on:
       - dind
     environment:
