@@ -49,7 +49,7 @@ public class TestRailCaseStructureToAllureListener implements IInvokedMethodList
     if (isEnabled()) {
       try {
         casesPath = TestRailHelper.getBreadCrumbs();
-      } catch (Exception e) {
+      } catch (Exception | LinkageError e) {
         LOG.warn("Can not fetch test case paths from TestRail. Listener is disabled", e);
         enableTmsStructureInAllure = Boolean.FALSE.toString();
       }
@@ -61,15 +61,15 @@ public class TestRailCaseStructureToAllureListener implements IInvokedMethodList
     if (isEnabled()) {
       TmsLink testCaseIdAnnotation = TestUtils.getTestAnnotation(method.getTestMethod(), TmsLink.class);
       if (Objects.nonNull(testCaseIdAnnotation) && NumberUtils.isCreatable(testCaseIdAnnotation.value())) {
-        Integer testCaseId = Integer.parseInt(testCaseIdAnnotation.value());
         try {
+          int testCaseId = Integer.parseInt(testCaseIdAnnotation.value());
           String path = casesPath.get(TestRailHelper.getTestCase(testCaseId).getSectionId());
           if (Objects.isNull(path)) {
             path = StringUtils.EMPTY;
           }
           Allure.label(CASE_PATH, path);
-        } catch (Exception e) {
-          LOG.warn("Test case path not found for test case id: '%s'".formatted(testCaseId), e);
+        } catch (Exception | LinkageError e) {
+          LOG.warn("Test case path not found for test case id: '%s'".formatted(testCaseIdAnnotation.value()), e);
         }
       }
     }
