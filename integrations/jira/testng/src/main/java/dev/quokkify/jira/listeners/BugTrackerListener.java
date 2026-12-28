@@ -2,8 +2,10 @@ package dev.quokkify.jira.listeners;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -23,9 +25,12 @@ import org.testng.IExecutionListener;
 import org.testng.IMethodInstance;
 import org.testng.IMethodInterceptor;
 import org.testng.ITestContext;
+import org.testng.ITestNGMethod;
 
 /**
  * Listener for skipping tests which are marked as bugs in Jira tickets.
+ * When tests with bugs are excluded, the tests that depend on them are excluded too.
+ * When only tests with bugs run, the tests they depend on run as well.
  */
 public class BugTrackerListener implements IMethodInterceptor, IExecutionListener {
 
@@ -51,7 +56,9 @@ public class BugTrackerListener implements IMethodInterceptor, IExecutionListene
 
   @Override
   public List<IMethodInstance> intercept(List<IMethodInstance> methods, ITestContext context) {
-    List<IMethodInstance> methodInstancesList = methods.stream().filter(getBugExecutionScopePredicate()).toList();
+    List<IMethodInstance> methodInstancesList = isJiraEnabled()
+        ? filterByBugs(methods, bugExecutionScope(), disabledTestCases)
+        : methods;
     String resultMethods = methodInstancesList.stream()
         .filter(methodInstances ->
             Objects.nonNull(TestUtils.getTestAnnotation(methodInstances.getMethod(), TmsLink.class)))
@@ -64,28 +71,54 @@ public class BugTrackerListener implements IMethodInterceptor, IExecutionListene
     return methodInstancesList;
   }
 
-  private boolean isTestEnabled(TmsLink testCaseIdAnnotation) {
+  static List<IMethodInstance> filterByBugs(List<IMethodInstance> methods, BugExecutionScope scope,
+                                            List<String> casesWithBugs) {
+    List<ITestNGMethod> selected = methods.stream()
+        .filter(getBugExecutionScopePredicate(scope, casesWithBugs))
+        .map(IMethodInstance::getMethod)
+        .toList();
+    Set<ITestNGMethod> kept = scope.equals(BugExecutionScope.EXCLUDE_TESTS_WITH_BUGS)
+        ? withoutDependentsOfExcluded(methods, selected)
+        : TestUtils.withDependencies(selected);
+    return methods.stream().filter(methodInstance -> kept.contains(methodInstance.getMethod())).toList();
+  }
+
+  private static Set<ITestNGMethod> withoutDependentsOfExcluded(List<IMethodInstance> methods,
+                                                                List<ITestNGMethod> selected) {
+    Set<ITestNGMethod> excluded = methods.stream().map(IMethodInstance::getMethod).collect(Collectors.toSet());
+    selected.forEach(excluded::remove);
+    List<ITestNGMethod> dependents = selected.stream()
+        .filter(method -> !Collections.disjoint(TestUtils.withDependencies(List.of(method)), excluded))
+        .toList();
+    if (!dependents.isEmpty()) {
+      LOG.info("Excluded tests that depend on tests with bugs: '{}'", dependents.stream()
+          .map(ITestNGMethod::getQualifiedName).sorted().collect(Collectors.joining(StringConstant.COMMA_SPACE)));
+    }
+    Set<ITestNGMethod> kept = new HashSet<>(selected);
+    dependents.forEach(kept::remove);
+    return kept;
+  }
+
+  private static boolean isTestEnabled(TmsLink testCaseIdAnnotation, List<String> casesWithBugs) {
     return Objects.nonNull(testCaseIdAnnotation)
         && Objects.nonNull(testCaseIdAnnotation.value())
-        && disabledTestCases.stream()
+        && casesWithBugs.stream()
         .filter(Objects::nonNull)
         .map(String::trim)
         .filter(string -> !string.isBlank())
         .noneMatch(caseId -> caseId.equals(testCaseIdAnnotation.value()));
   }
 
-  private Predicate<IMethodInstance> getBugExecutionScopePredicate() {
-    if (!isJiraEnabled()) {
-      return methodInstance -> true;
-    }
-    return switch (bugExecutionScope()) {
+  private static Predicate<IMethodInstance> getBugExecutionScopePredicate(BugExecutionScope scope,
+                                                                          List<String> casesWithBugs) {
+    return switch (scope) {
       case EXCLUDE_TESTS_WITH_BUGS -> methodInstance -> {
         TmsLink testCaseIdAnnotation = TestUtils.getTestAnnotation(methodInstance.getMethod(), TmsLink.class);
         return Objects.isNull(testCaseIdAnnotation)  // for Test Data Setup, when test has no TmsLink annotation
-            || isTestEnabled(testCaseIdAnnotation);
+            || isTestEnabled(testCaseIdAnnotation, casesWithBugs);
       };
       case TESTS_WITH_BUGS -> methodInstance ->
-          !isTestEnabled(TestUtils.getTestAnnotation(methodInstance.getMethod(), TmsLink.class));
+          !isTestEnabled(TestUtils.getTestAnnotation(methodInstance.getMethod(), TmsLink.class), casesWithBugs);
       case ALL_TESTS -> methodInstance -> true;
     };
   }

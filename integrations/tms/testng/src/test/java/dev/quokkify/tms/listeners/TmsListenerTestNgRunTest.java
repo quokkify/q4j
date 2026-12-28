@@ -7,6 +7,8 @@ import java.net.URLClassLoader;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -249,6 +251,55 @@ public class TmsListenerTestNgRunTest {
     assertThat(system.reported).hasSize(1);
   }
 
+  @TmsLink("TMS_LISTENER_RUN_13")
+  @Sequential
+  @Test(description = "Regression guard: a test kept only as a dependency runs and is not reported")
+  public void dependencyKeptForSelectedTestIsNotReported() {
+    RecordingSystem system = new RecordingSystem();
+    system.rejected.addAll(List.of("1", "9"));
+    TestNG testNg = testNg(DependentSampleTest.class);
+    testNg.addListener(new TmsListener(() -> Optional.of(system), List::of));
+
+    testNg.run();
+
+    assertThat(SAMPLE_EXECUTIONS).as("Sample test executions").hasValue(4);
+    assertThat(system.reported).singleElement().satisfies(result -> {
+      assertThat(result.caseId()).isEqualTo("2");
+      assertThat(result.status()).isEqualTo(TmsStatus.PASSED);
+    });
+  }
+
+  @TmsLink("TMS_LISTENER_RUN_14")
+  @Sequential
+  @Test(description = "A selected test is reported even when its case stops being selected during the run")
+  public void selectedTestIsReportedAfterItsCaseIsRejected() {
+    RecordingSystem system = new RecordingSystem();
+    system.rejectReported = true;
+    TestNG testNg = testNg(SharedCaseSampleTest.class);
+    testNg.addListener(new TmsListener(() -> Optional.of(system), List::of));
+
+    testNg.run();
+
+    assertThat(system.reported).extracting(TmsResult::caseId).containsExactly("1", "1");
+  }
+
+  @TmsLink("TMS_LISTENER_RUN_15")
+  @Sequential
+  @Test(description = "A test with an empty data provider is reported as SKIPPED")
+  public void emptyDataProviderIsReportedAsSkipped() {
+    RecordingSystem system = new RecordingSystem();
+    TestNG testNg = testNg(EmptyDataProviderSampleTest.class);
+    testNg.addListener(new TmsListener(() -> Optional.of(system), List::of));
+
+    testNg.run();
+
+    assertThat(system.reported).singleElement().satisfies(result -> {
+      assertThat(result.caseId()).isEqualTo("9");
+      assertThat(result.status()).isEqualTo(TmsStatus.SKIPPED);
+      assertThat(result.comment().lines()).first().isEqualTo("1 invocation: 1 skipped");
+    });
+  }
+
   private static TestNG testNg(Class<?>... testClasses) {
     TestNG testNg = new TestNG(false);
     testNg.setVerbose(0);
@@ -393,10 +444,72 @@ public class TmsListenerTestNgRunTest {
     }
   }
 
+  private static final class DependentSampleTest {
+
+    @DataProvider
+    public Object[][] rows() {
+      return new Object[][] {{"row-1"}, {"row-2"}};
+    }
+
+    @TmsLink("1")
+    @Test(enabled = false)
+    public void create() {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+
+    @TmsLink("9")
+    @Test(enabled = false, dataProvider = "rows", dependsOnMethods = "create")
+    public void fill(String row) {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+
+    @TmsLink("2")
+    @Test(enabled = false, dependsOnMethods = "fill")
+    public void check() {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+  }
+
+  private static final class SharedCaseSampleTest {
+
+    @TmsLink("1")
+    @Test(enabled = false)
+    public void first() {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+
+    @TmsLink("1")
+    @Test(enabled = false)
+    public void second() {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+  }
+
+  private static final class EmptyDataProviderSampleTest {
+
+    @DataProvider
+    public Object[][] rows() {
+      return new Object[0][];
+    }
+
+    @TmsLink("9")
+    @Test(enabled = false, dataProvider = "rows")
+    public void parameterized(String row) {
+      SAMPLE_EXECUTIONS.incrementAndGet();
+    }
+  }
+
   private static final class RecordingSystem implements TestManagementSystem {
 
+    private final Set<String> rejected = ConcurrentHashMap.newKeySet();
     private final List<TmsResult> reported = new CopyOnWriteArrayList<>();
     private final AtomicInteger finished = new AtomicInteger();
+    private boolean rejectReported;
+
+    @Override
+    public boolean shouldRun(String caseId) {
+      return !rejected.contains(caseId);
+    }
 
     @Override
     public String id() {
@@ -411,6 +524,9 @@ public class TmsListenerTestNgRunTest {
     @Override
     public void report(TmsResult result) {
       reported.add(result);
+      if (rejectReported) {
+        rejected.add(result.caseId());
+      }
     }
 
     @Override

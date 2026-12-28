@@ -2,9 +2,14 @@ package dev.quokkify.util;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import io.qameta.allure.TmsLink;
 import org.testng.ITestNGMethod;
@@ -50,6 +55,35 @@ public class TestUtils {
   public static List<String> getTmsLinks(ITestNGMethod method) {
     Method reflectionMethod = method.getConstructorOrMethod().getMethod();
     return Objects.isNull(reflectionMethod) ? List.of() : getTmsLinks(reflectionMethod);
+  }
+
+  /**
+   * Collects test methods together with every method they depend on, directly or transitively.
+   *
+   * <p>Meant for an {@link org.testng.IMethodInterceptor} that removes methods: TestNG aborts the run when a method
+   * stays in the list without a method it depends on. The dependencies of a method with
+   * {@code ignoreMissingDependencies} are not collected, because TestNG runs it without them.
+   *
+   * <p>Interceptors see dependencies since TestNG 7.13. With an older version the result holds only the given methods.
+   *
+   * @param methods the test methods to start from
+   * @return the given methods and their dependencies
+   */
+  public static Set<ITestNGMethod> withDependencies(Collection<ITestNGMethod> methods) {
+    Set<ITestNGMethod> collected = new LinkedHashSet<>(methods);
+    Deque<ITestNGMethod> pending = new ArrayDeque<>(collected);
+    while (!pending.isEmpty()) {
+      ITestNGMethod method = pending.pop();
+      if (method.ignoreMissingDependencies()) {
+        continue;
+      }
+      for (ITestNGMethod dependency : method.upstreamDependencies()) {
+        if (collected.add(dependency)) {
+          pending.push(dependency);
+        }
+      }
+    }
+    return collected;
   }
 
   private static List<String> values(TmsLink[] annotations) {

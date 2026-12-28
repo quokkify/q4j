@@ -60,6 +60,12 @@ The comment is a summary line (`1 invocation: ...` or `N invocations: ...`) foll
 [2] FAILED (row-2, false): row-2 failed
 ```
 
+A data provider that returns no rows produces one `SKIPPED` result, because TestNG 7.13 and later skip such a test.
+
+## Tests that depend on other tests
+
+The provider can narrow a run to part of the cases. A selected test then keeps the tests it depends on through `dependsOnMethods` or `dependsOnGroups`, directly or transitively. A test kept only for that reason runs, but is not reported. If it fails, TestNG skips the selected test, and that test is reported as `SKIPPED`.
+
 ## Configuration
 
 | Key            | Default | Description                                                          |
