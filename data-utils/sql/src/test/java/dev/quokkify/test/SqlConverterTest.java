@@ -1,6 +1,7 @@
 package dev.quokkify.test;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import dev.quokkify.annotation.Sequential;
@@ -50,7 +51,9 @@ public class SqlConverterTest extends BaseDatabaseTest {
 
   @AfterMethod(alwaysRun = true)
   public void closeResources() {
-    databaseSteps.closeConnection();
+    if (Objects.nonNull(databaseSteps)) {
+      databaseSteps.closeConnection();
+    }
   }
 
   @TmsLink("SQL_CONVERTER_ID_1")

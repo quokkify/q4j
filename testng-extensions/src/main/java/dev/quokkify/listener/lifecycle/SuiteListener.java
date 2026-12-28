@@ -294,6 +294,7 @@ public class SuiteListener implements IAlterSuiteListener, IInvokedMethodListene
 
   /**
    * Get xml include tests according to provided thread group.
+   * Overloaded methods share one include: it selects all of them, and TestNG runs a method once per include.
    *
    * @param methods     provided xml classes with tests
    * @param threadGroup provided thread group
@@ -304,7 +305,9 @@ public class SuiteListener implements IAlterSuiteListener, IInvokedMethodListene
         ? method -> !isMethodSequential(method)
         : this::isMethodSequential;
     return methods.stream().filter(methodThreadsPredicate)
-        .map(method -> new XmlInclude(method.getName()))
+        .map(Method::getName)
+        .distinct()
+        .map(XmlInclude::new)
         .collect(Collectors.toList());
   }
 

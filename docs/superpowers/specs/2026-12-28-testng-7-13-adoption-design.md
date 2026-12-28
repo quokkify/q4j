@@ -31,6 +31,8 @@ re-run of a failed test whose dependency passed earlier stops with a `TestNGExce
 - `BugTrackerListener` (`EXCLUDE_TESTS_WITH_BUGS`) also excludes tests that depend on an excluded one.
 - Teardown methods and the SQL README example survive a setup that did not run. Since 7.13 an `alwaysRun`
   `@Before*` method is skipped after an earlier configuration failure, while an `alwaysRun` `@After*` still runs.
+- Null checks where TestNG 7.13 marks its API `@Nullable` (`ConstructorOrMethod.getMethod()`,
+  `ITestResult.getTestContext()`, attributes). SpotBugs reads the annotations and fails the build without them.
 - The `SKIPPED` result of an empty data provider is pinned by a test and documented.
 
 ## Non-goals

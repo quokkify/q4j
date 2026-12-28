@@ -65,7 +65,9 @@ public class DatabaseSqlTest extends BaseDatabaseTest {
 
   @AfterClass(alwaysRun = true)
   public void closeResources() {
-    databaseSteps.closeConnection();
+    if (Objects.nonNull(databaseSteps)) {
+      databaseSteps.closeConnection();
+    }
   }
 
   @TmsLink("SQL_DATABASE_ID_1")

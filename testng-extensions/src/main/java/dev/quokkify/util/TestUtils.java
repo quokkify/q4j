@@ -26,7 +26,8 @@ public class TestUtils {
    * @return the annotation if found, or {@code null} if the annotation is not present on the method
    */
   public static <T extends Annotation> T getTestAnnotation(ITestNGMethod test, Class<T> annotationType) {
-    return test.getConstructorOrMethod().getMethod().getAnnotation(annotationType);
+    Method method = test.getConstructorOrMethod().getMethod();
+    return Objects.isNull(method) ? null : method.getAnnotation(annotationType);
   }
 
   /**

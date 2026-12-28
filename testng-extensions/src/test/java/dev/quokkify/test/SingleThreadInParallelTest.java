@@ -132,7 +132,7 @@ public class SingleThreadInParallelTest {
 
     @Test(enabled = false)
     public void concurrent(ITestContext context) throws InterruptedException {
-      Probe probe = (Probe) context.getSuite().getAttribute(PROBE);
+      Probe probe = (Probe) Objects.requireNonNull(context.getSuite().getAttribute(PROBE));
       probe.events.add("concurrent:start");
       probe.concurrentThreadNames.add(Thread.currentThread().getName());
       if (probe.awaitSingleThreadTest) {
@@ -154,7 +154,7 @@ public class SingleThreadInParallelTest {
     }
 
     private void runSingleThread(ITestContext context) {
-      Probe probe = (Probe) context.getSuite().getAttribute(PROBE);
+      Probe probe = (Probe) Objects.requireNonNull(context.getSuite().getAttribute(PROBE));
       probe.events.add("single:start");
       probe.singleThreadNames.add(Thread.currentThread().getName());
       probe.maxActiveSingleThreadTests.accumulateAndGet(probe.activeSingleThreadTests.incrementAndGet(), Math::max);
