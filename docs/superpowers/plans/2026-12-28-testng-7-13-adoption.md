@@ -4,7 +4,7 @@
 
 **Goal:** Move Q4J to TestNG 7.13.0 without duplicate runs, and make the case filters keep test dependencies.
 
-**Architecture:** The catalog version changes in one line. Suite generation lists each method name once. One new helper in `TestUtils` walks the dependencies that TestNG 7.13 shows to interceptors, and the three filtering listeners use it.
+**Architecture:** The catalog version changes in one line. Suite generation lists each method name once. Two new helpers in `TestUtils` ask TestNG which methods cannot run without the filtered ones, and the three filtering listeners use them.
 
 **Tech Stack:** Java 21, Gradle, TestNG 7.13.0, AssertJ, Mockito, Allure.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Only new public API: `TestUtils.withDependencies(Collection<ITestNGMethod>)`.
+- Only new public API: `TestUtils.withDependencies` and `TestUtils.withoutDependents`, both `(Collection<ITestNGMethod> selected, Collection<ITestNGMethod> available)`.
 - `Objects.isNull` / `Objects.nonNull` instead of `== null` / `!= null` in new code.
 - Do not edit `CHANGELOG.md` or existing files under `docs/superpowers/`.
 - Nested TestNG runs in tests keep fixture methods `enabled = false` and enable them with an `IAnnotationTransformer`.
@@ -40,11 +40,11 @@
 
 ### Task 2: Dependency helper and `CustomCasesInterceptor`
 
-**Files:** `testng-extensions/.../util/TestUtils.java`, `testng-extensions/.../extension/CustomCasesInterceptor.java`, `testng-extensions/README.md`; tests `CustomCasesInterceptorTest`, `TestDependenciesTest`.
+**Files:** `testng-extensions/.../util/TestUtils.java`, `testng-extensions/.../extension/CustomCasesInterceptor.java`, `testng-extensions/README.md`; tests `CustomCasesInterceptorTest`, `CustomCasesInterceptorDependenciesTest`.
 
-**Produces:** `public static Set<ITestNGMethod> withDependencies(Collection<ITestNGMethod> methods)`.
+**Produces:** `public static Set<ITestNGMethod> withDependencies(Collection<ITestNGMethod> selected, Collection<ITestNGMethod> available)` and `withoutDependents` with the same parameters.
 
-- [ ] Write `keepsTransitiveDependencies` (nested run, case of the last test in a group and method chain selected: the chain runs, an unrelated test does not) and `dependencyCycleTerminates` (two mocks that depend on each other).
+- [ ] Write `keepsTransitiveDependencies` (nested run, case of the last test in a group and method chain selected: the chain runs, an unrelated test does not) and `dependencyCycleTerminates` (two groups that depend on each other).
 - [ ] Run; expect a compile failure, then the abort with `TestNGException`.
 - [ ] Implement the walk with a visited set; add package-private `static List<IMethodInstance> filter(List<IMethodInstance>, List<String>)` and call it from `intercept`.
 - [ ] Run; expect PASS. Update the README row of `CustomCasesInterceptor`.
@@ -64,7 +64,7 @@
 
 **Files:** `integrations/jira/testng/.../BugTrackerListener.java`; create the module's test resources and `BugTrackerListenerTest`.
 
-**Consumes:** `TestUtils.withDependencies`.
+**Consumes:** `TestUtils.withDependencies`, `TestUtils.withoutDependents`.
 
 - [ ] Write `dependentsOfTestsWithBugsAreExcluded` and `dependenciesOfTestsWithBugsAreKept` against package-private `static List<IMethodInstance> filterByBugs(List<IMethodInstance>, BugExecutionScope, List<String>)`.
 - [ ] Run; expect a compile failure. Implement; log excluded dependents at `INFO`. Run; expect PASS.

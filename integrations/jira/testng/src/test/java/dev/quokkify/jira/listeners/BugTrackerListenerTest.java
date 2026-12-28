@@ -41,12 +41,27 @@ public class BugTrackerListenerTest {
         "createUser", "activateUser", "checkUser", "independent", "runsWithoutDependencies");
   }
 
+  @Test(description = "Regression guard: a bug in one test of a group keeps the tests that depend on the group")
+  public void dependentsOfGroupStayWhileOneOfItsTestsRuns() {
+    Assertions.assertThat(run(GroupFixtureTest.class, BugExecutionScope.EXCLUDE_TESTS_WITH_BUGS, "1"))
+        .containsExactlyInAnyOrder("secondSmoke", "regression", "afterRegression");
+  }
+
+  @Test(description = "Regression guard: tests that depend on a group are excluded when all its tests have bugs")
+  public void dependentsOfGroupAreExcludedWithTheWholeGroup() {
+    Assertions.assertThat(run(GroupFixtureTest.class, BugExecutionScope.EXCLUDE_TESTS_WITH_BUGS, "1", "2")).isEmpty();
+  }
+
   private static List<String> run(BugExecutionScope scope, String... casesWithBugs) {
+    return run(FixtureTest.class, scope, casesWithBugs);
+  }
+
+  private static List<String> run(Class<?> fixture, BugExecutionScope scope, String... casesWithBugs) {
     List<String> executed = new CopyOnWriteArrayList<>();
     TestNG testng = new TestNG(false);
     testng.setUseDefaultListeners(false);
     testng.setServiceLoaderClassLoader(new URLClassLoader(new URL[0], null));
-    testng.setTestClasses(new Class<?>[] {FixtureTest.class});
+    testng.setTestClasses(new Class<?>[] {fixture});
     testng.addListener((IMethodInterceptor) (methods, context) ->
         BugTrackerListener.filterByBugs(methods, scope, List.of(casesWithBugs)));
     testng.addListener(new ITestListener() {
@@ -58,17 +73,18 @@ public class BugTrackerListenerTest {
     testng.addListener(new IAnnotationTransformer() {
       @Override
       public void transform(ITestAnnotation annotation, Class testClass, Constructor testConstructor, Method testMethod) {
-        if (Objects.nonNull(testMethod) && FixtureTest.class.equals(testMethod.getDeclaringClass())) {
+        if (Objects.nonNull(testMethod) && fixture.equals(testMethod.getDeclaringClass())) {
           annotation.setEnabled(true);
         }
       }
     });
     testng.run();
-    Assertions.assertThat(testng.getStatus()).as("Fixture suite status, executed: %s", executed).isZero();
+    Assertions.assertThat(testng.hasFailure() || testng.hasSkip())
+        .as("Failed or skipped fixture tests, executed: %s", executed).isFalse();
     return executed;
   }
 
-  // Disabled so the outer run skips it; run enables it for the nested TestNG run only.
+  // The fixtures are disabled so the outer run skips them; run enables them for the nested TestNG run only.
   public static class FixtureTest {
 
     @TmsLink("1")
@@ -93,6 +109,28 @@ public class BugTrackerListenerTest {
     @TmsLink("5")
     @Test(enabled = false, dependsOnMethods = "activateUser", ignoreMissingDependencies = true)
     public void runsWithoutDependencies() {
+    }
+  }
+
+  public static class GroupFixtureTest {
+
+    @TmsLink("1")
+    @Test(enabled = false, groups = "smoke")
+    public void firstSmoke() {
+    }
+
+    @TmsLink("2")
+    @Test(enabled = false, groups = "smoke")
+    public void secondSmoke() {
+    }
+
+    @TmsLink("3")
+    @Test(enabled = false, dependsOnGroups = "smoke")
+    public void regression() {
+    }
+
+    @Test(enabled = false, dependsOnMethods = "regression")
+    public void afterRegression() {
     }
   }
 }

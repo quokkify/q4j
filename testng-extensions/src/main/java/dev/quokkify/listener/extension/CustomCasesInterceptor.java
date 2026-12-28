@@ -30,11 +30,11 @@ public class CustomCasesInterceptor implements IMethodInterceptor {
   }
 
   static List<IMethodInstance> filter(List<IMethodInstance> methods, List<String> requiredIds) {
-    List<ITestNGMethod> required = methods.stream()
-        .map(IMethodInstance::getMethod)
+    List<ITestNGMethod> available = methods.stream().map(IMethodInstance::getMethod).toList();
+    List<ITestNGMethod> required = available.stream()
         .filter(method -> isTestRequired(TestUtils.getTmsLinks(method), requiredIds))
         .toList();
-    Set<ITestNGMethod> kept = TestUtils.withDependencies(required);
+    Set<ITestNGMethod> kept = TestUtils.withDependencies(required, available);
     LOG.info("After filtering, the following list of cases was formed: {}; tests kept as their dependencies: {}",
         required.stream().flatMap(method -> TestUtils.getTmsLinks(method).stream()).collect(Collectors.joining(", ")),
         kept.size() - required.size());

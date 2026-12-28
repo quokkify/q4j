@@ -2,7 +2,6 @@ package dev.quokkify.jira.listeners;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -29,8 +28,8 @@ import org.testng.ITestNGMethod;
 
 /**
  * Listener for skipping tests which are marked as bugs in Jira tickets.
- * When tests with bugs are excluded, the tests that depend on them are excluded too.
- * When only tests with bugs run, the tests they depend on run as well.
+ * When tests with bugs are excluded, the tests that cannot run without them are excluded too.
+ * When only tests with bugs run, the tests they cannot run without run as well.
  */
 public class BugTrackerListener implements IMethodInterceptor, IExecutionListener {
 
@@ -73,30 +72,22 @@ public class BugTrackerListener implements IMethodInterceptor, IExecutionListene
 
   static List<IMethodInstance> filterByBugs(List<IMethodInstance> methods, BugExecutionScope scope,
                                             List<String> casesWithBugs) {
+    List<ITestNGMethod> available = methods.stream().map(IMethodInstance::getMethod).toList();
     List<ITestNGMethod> selected = methods.stream()
         .filter(getBugExecutionScopePredicate(scope, casesWithBugs))
         .map(IMethodInstance::getMethod)
         .toList();
     Set<ITestNGMethod> kept = scope.equals(BugExecutionScope.EXCLUDE_TESTS_WITH_BUGS)
-        ? withoutDependentsOfExcluded(methods, selected)
-        : TestUtils.withDependencies(selected);
-    return methods.stream().filter(methodInstance -> kept.contains(methodInstance.getMethod())).toList();
-  }
-
-  private static Set<ITestNGMethod> withoutDependentsOfExcluded(List<IMethodInstance> methods,
-                                                                List<ITestNGMethod> selected) {
-    Set<ITestNGMethod> excluded = methods.stream().map(IMethodInstance::getMethod).collect(Collectors.toSet());
-    selected.forEach(excluded::remove);
-    List<ITestNGMethod> dependents = selected.stream()
-        .filter(method -> !Collections.disjoint(TestUtils.withDependencies(List.of(method)), excluded))
-        .toList();
+        ? TestUtils.withoutDependents(selected, available)
+        : TestUtils.withDependencies(selected, available);
+    String dependents = selected.stream()
+        .filter(method -> !kept.contains(method))
+        .map(ITestNGMethod::getQualifiedName)
+        .collect(Collectors.joining(StringConstant.COMMA_SPACE));
     if (!dependents.isEmpty()) {
-      LOG.info("Excluded tests that depend on tests with bugs: '{}'", dependents.stream()
-          .map(ITestNGMethod::getQualifiedName).sorted().collect(Collectors.joining(StringConstant.COMMA_SPACE)));
+      LOG.info("Excluded tests that can not run without the tests with bugs: '{}'", dependents);
     }
-    Set<ITestNGMethod> kept = new HashSet<>(selected);
-    dependents.forEach(kept::remove);
-    return kept;
+    return methods.stream().filter(methodInstance -> kept.contains(methodInstance.getMethod())).toList();
   }
 
   private static boolean isTestEnabled(TmsLink testCaseIdAnnotation, List<String> casesWithBugs) {

@@ -286,6 +286,9 @@ public class TmsListenerTest {
     ITestNGMethod method = mock(ITestNGMethod.class);
     when(method.getConstructorOrMethod())
         .thenReturn(new ConstructorOrMethod(testClass.getDeclaredMethod(methodName)));
+    when(method.getGroups()).thenReturn(new String[0]);
+    when(method.getGroupsDependedUpon()).thenReturn(new String[0]);
+    when(method.getMethodsDependedUpon()).thenReturn(new String[0]);
     return method;
   }
 

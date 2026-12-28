@@ -12,7 +12,10 @@ import java.util.Objects;
 import java.util.Set;
 
 import io.qameta.allure.TmsLink;
+import org.testng.DependencyMap;
 import org.testng.ITestNGMethod;
+import org.testng.TestNGException;
+import org.testng.internal.MethodHelper;
 
 /**
  * Utility class for working with TestNG test annotations.
@@ -58,32 +61,90 @@ public class TestUtils {
   }
 
   /**
-   * Collects test methods together with every method they depend on, directly or transitively.
+   * Adds to the selected test methods the ones they cannot run without, directly or transitively.
    *
-   * <p>Meant for an {@link org.testng.IMethodInterceptor} that removes methods: TestNG aborts the run when a method
-   * stays in the list without a method it depends on. The dependencies of a method with
-   * {@code ignoreMissingDependencies} are not collected, because TestNG runs it without them.
+   * <p>Meant for an {@link org.testng.IMethodInterceptor} that removes methods. TestNG aborts the run when a method
+   * stays in the list, but all methods that one of its {@code dependsOnMethods} or {@code dependsOnGroups} values
+   * names are gone. Such a method gets all its dependencies back. A method that TestNG can run with the selected
+   * part of its dependencies, or that has {@code ignoreMissingDependencies}, is left as it is.
    *
-   * <p>Interceptors see dependencies since TestNG 7.13. With an older version the result holds only the given methods.
-   *
-   * @param methods the test methods to start from
-   * @return the given methods and their dependencies
+   * @param selected  the test methods to run
+   * @param available all test methods the interceptor received
+   * @return the selected methods and the added dependencies
    */
-  public static Set<ITestNGMethod> withDependencies(Collection<ITestNGMethod> methods) {
-    Set<ITestNGMethod> collected = new LinkedHashSet<>(methods);
-    Deque<ITestNGMethod> pending = new ArrayDeque<>(collected);
+  public static Set<ITestNGMethod> withDependencies(Collection<ITestNGMethod> selected,
+                                                    Collection<ITestNGMethod> available) {
+    DependencyMap selectedMethods = dependencyMap(selected);
+    DependencyMap availableMethods = dependencyMap(available);
+    Set<ITestNGMethod> kept = new LinkedHashSet<>(selected);
+    Deque<ITestNGMethod> pending = new ArrayDeque<>(kept);
     while (!pending.isEmpty()) {
       ITestNGMethod method = pending.pop();
-      if (method.ignoreMissingDependencies()) {
+      if (hasDependencies(method, selectedMethods) || !hasDependencies(method, availableMethods)) {
         continue;
       }
-      for (ITestNGMethod dependency : method.upstreamDependencies()) {
-        if (collected.add(dependency)) {
+      for (ITestNGMethod dependency : findDependencies(method, available, availableMethods)) {
+        if (kept.add(dependency)) {
           pending.push(dependency);
         }
       }
     }
-    return collected;
+    return kept;
+  }
+
+  /**
+   * Removes from the selected test methods the ones that cannot run without the methods that are not selected.
+   *
+   * <p>The opposite of {@link #withDependencies(Collection, Collection)}, with the same rule for a missing dependency.
+   * A method whose dependency is not among the available methods either stays, so that TestNG reports the mistake.
+   *
+   * @param selected  the test methods to run
+   * @param available all test methods the interceptor received
+   * @return the selected methods that can run, directly and transitively, without the other available methods
+   */
+  public static Set<ITestNGMethod> withoutDependents(Collection<ITestNGMethod> selected,
+                                                     Collection<ITestNGMethod> available) {
+    DependencyMap availableMethods = dependencyMap(available);
+    Set<ITestNGMethod> kept = new LinkedHashSet<>(selected);
+    boolean removed;
+    do {
+      DependencyMap keptMethods = dependencyMap(kept);
+      removed = kept.removeIf(
+          method -> !hasDependencies(method, keptMethods) && hasDependencies(method, availableMethods));
+    } while (removed);
+    return kept;
+  }
+
+  private static DependencyMap dependencyMap(Collection<ITestNGMethod> methods) {
+    return new DependencyMap(methods.toArray(new ITestNGMethod[0]));
+  }
+
+  /**
+   * Asks TestNG itself: it builds the run with the same map and aborts on the same exception.
+   */
+  private static boolean hasDependencies(ITestNGMethod method, DependencyMap methods) {
+    try {
+      for (String name : method.getMethodsDependedUpon()) {
+        methods.getMethodDependingOn(name, method);
+      }
+      for (String group : method.getGroupsDependedUpon()) {
+        methods.getMethodsThatBelongTo(group, method);
+      }
+      return true;
+    } catch (TestNGException e) {
+      return false;
+    }
+  }
+
+  private static Set<ITestNGMethod> findDependencies(ITestNGMethod method, Collection<ITestNGMethod> available,
+                                                     DependencyMap availableMethods) {
+    // DependencyMap gives one method per dependsOnMethods value, a pattern or an overloaded name can match several
+    Set<ITestNGMethod> dependencies = new LinkedHashSet<>(Arrays.asList(
+        MethodHelper.findDependedUponMethods(method, available.toArray(new ITestNGMethod[0]))));
+    for (String group : method.getGroupsDependedUpon()) {
+      dependencies.addAll(availableMethods.getMethodsThatBelongTo(group, method));
+    }
+    return dependencies;
   }
 
   private static List<String> values(TmsLink[] annotations) {

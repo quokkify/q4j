@@ -43,7 +43,7 @@ import org.testng.ITestResult;
  * worst status of their invocations, when their test class finishes; the end of the {@code <test>} and of the
  * execution are fallbacks. Invocations are not collected while the run is unavailable.
  * Tests without {@code @TmsLink} are executed but not reported. A test the provider rejects runs only when a selected
- * test depends on it, and is not reported either. Reporting errors are logged and never fail the tests.
+ * test cannot run without it, and is not reported either. Reporting errors are logged and never fail the tests.
  * The provider is resolved once in {@link #onExecutionStart()}; a {@code TmsConfigurationException} aborts the run.
  *
  * <p>TestNG behaviour this class relies on, proven for TestNG 7.13.0 by {@code TmsListenerTestNgRunTest}
@@ -124,15 +124,15 @@ public class TmsListener implements IExecutionListener, ISuiteListener, ITestLis
   }
 
   private List<IMethodInstance> selectWithDependencies(TestManagementSystem tms, List<IMethodInstance> methods) {
-    Set<ITestNGMethod> selected = methods.stream()
-        .map(IMethodInstance::getMethod)
+    List<ITestNGMethod> available = methods.stream().map(IMethodInstance::getMethod).toList();
+    Set<ITestNGMethod> selected = available.stream()
         .filter(method -> shouldRun(tms, TestUtils.getTmsLinks(method)))
         .collect(Collectors.toSet());
-    Set<ITestNGMethod> kept = TestUtils.withDependencies(selected);
+    Set<ITestNGMethod> kept = TestUtils.withDependencies(selected, available);
     List<ITestNGMethod> unselected = kept.stream().filter(method -> !selected.contains(method)).toList();
     if (!unselected.isEmpty()) {
       unselectedDependencies.addAll(unselected);
-      LOG.info("Tests that run only because selected tests depend on them, not reported to '{}': {}", tms.id(),
+      LOG.info("Tests that run only because selected tests can not run without them, not reported to '{}': {}", tms.id(),
           unselected.stream().map(ITestNGMethod::getQualifiedName).sorted().collect(Collectors.joining(", ")));
     }
     return methods.stream().filter(method -> kept.contains(method.getMethod())).toList();

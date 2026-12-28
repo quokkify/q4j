@@ -15,6 +15,7 @@ import org.testng.IMethodInterceptor;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import org.testng.TestNG;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.ITestAnnotation;
 import org.testng.annotations.Test;
 
@@ -35,6 +36,25 @@ public class CustomCasesInterceptorDependenciesTest {
     Assertions.assertThat(runCases("5")).containsExactly("runsWithoutDependencies");
   }
 
+  @Test(description = "Regression guard: a test keeps every method that its dependsOnMethods value names")
+  public void keepsAllMethodsNamedByOneDependency() {
+    Assertions.assertThat(runCases(SeveralMatchesFixtureTest.class, "1"))
+        .containsExactlyInAnyOrder("initUser", "initOrder", "check");
+    Assertions.assertThat(runCases(SeveralMatchesFixtureTest.class, "2"))
+        .containsExactlyInAnyOrder("create", "create", "checkOverloads");
+  }
+
+  @Test(description = "Regression guard: a test runs with the selected part of the group it depends on")
+  public void partlySelectedGroupIsNotExtended() {
+    Assertions.assertThat(runCases(CleanupFixtureTest.class, "2", "3")).containsExactly("createSecond", "cleanup");
+  }
+
+  @Test(description = "Regression guard: an alwaysRun test keeps its dependencies when none of them is selected")
+  public void alwaysRunTestKeepsItsDependencies() {
+    Assertions.assertThat(runCases(CleanupFixtureTest.class, "3"))
+        .containsExactlyInAnyOrder("createFirst", "createSecond", "cleanup");
+  }
+
   @Test(description = "Tests whose groups depend on each other do not hang the filter")
   public void dependencyCycleTerminates() {
     List<String> kept = new CopyOnWriteArrayList<>();
@@ -51,8 +71,12 @@ public class CustomCasesInterceptorDependenciesTest {
   }
 
   private static List<String> runCases(String... caseIds) {
+    return runCases(FixtureTest.class, caseIds);
+  }
+
+  private static List<String> runCases(Class<?> fixture, String... caseIds) {
     List<String> executed = new CopyOnWriteArrayList<>();
-    TestNG testng = testng(FixtureTest.class);
+    TestNG testng = testng(fixture);
     testng.addListener((IMethodInterceptor) (methods, context) ->
         CustomCasesInterceptor.filter(methods, List.of(caseIds)));
     testng.addListener(new ITestListener() {
@@ -108,6 +132,59 @@ public class CustomCasesInterceptorDependenciesTest {
     @TmsLink("5")
     @Test(enabled = false, dependsOnMethods = "createUser", ignoreMissingDependencies = true)
     public void runsWithoutDependencies() {
+    }
+  }
+
+  public static class SeveralMatchesFixtureTest {
+
+    @DataProvider
+    public Object[][] rows() {
+      return new Object[][] {{"row"}};
+    }
+
+    @Test(enabled = false)
+    public void initUser() {
+    }
+
+    @Test(enabled = false)
+    public void initOrder() {
+    }
+
+    @TmsLink("1")
+    @Test(enabled = false, dependsOnMethods = "init.*")
+    public void check() {
+    }
+
+    @Test(enabled = false)
+    public void create() {
+    }
+
+    @Test(enabled = false, dataProvider = "rows")
+    public void create(String row) {
+      Assertions.assertThat(row).isEqualTo("row");
+    }
+
+    @TmsLink("2")
+    @Test(enabled = false, dependsOnMethods = "create")
+    public void checkOverloads() {
+    }
+  }
+
+  public static class CleanupFixtureTest {
+
+    @TmsLink("1")
+    @Test(enabled = false, groups = "data")
+    public void createFirst() {
+    }
+
+    @TmsLink("2")
+    @Test(enabled = false, groups = "data")
+    public void createSecond() {
+    }
+
+    @TmsLink("3")
+    @Test(enabled = false, dependsOnGroups = "data", alwaysRun = true)
+    public void cleanup() {
     }
   }
 

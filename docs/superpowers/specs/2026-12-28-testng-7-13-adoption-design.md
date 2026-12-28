@@ -26,9 +26,10 @@ re-run of a failed test whose dependency passed earlier stops with a `TestNGExce
 - `testng = "7.13.0"` in the version catalog.
 - A test method name is listed once per generated class, so an overload runs once.
 - `CustomCasesInterceptor`, `TmsListener` and `BugTrackerListener` (`TESTS_WITH_BUGS`) keep the tests that the
-  selected tests depend on, directly or transitively.
+  selected tests cannot run without, directly or transitively. A filter that leaves a part of a group changes
+  nothing: TestNG runs the dependent test with that part.
 - `TmsListener` does not report a test it kept only as a dependency.
-- `BugTrackerListener` (`EXCLUDE_TESTS_WITH_BUGS`) also excludes tests that depend on an excluded one.
+- `BugTrackerListener` (`EXCLUDE_TESTS_WITH_BUGS`) also excludes tests that cannot run without an excluded one.
 - Teardown methods and the SQL README example survive a setup that did not run. Since 7.13 an `alwaysRun`
   `@Before*` method is skipped after an earlier configuration failure, while an `alwaysRun` `@After*` still runs.
 - Null checks where TestNG 7.13 marks its API `@Nullable` (`ConstructorOrMethod.getMethod()`,
@@ -52,9 +53,12 @@ re-run of a failed test whose dependency passed earlier stops with a `TestNGExce
 
 ## Design
 
-- `TestUtils.withDependencies(Collection<ITestNGMethod>)` returns the given methods and everything they depend
-  on. It is the only new public method and serves both directions: selection keeps the returned methods,
-  exclusion drops a test whose returned set contains an excluded one.
+- `TestUtils.withDependencies(selected, available)` adds what the selected methods cannot run without;
+  `TestUtils.withoutDependents(selected, available)` removes the methods that cannot run. Both are public because
+  the listeners live in three modules.
+- "Cannot run" is TestNG's own answer: the helpers ask `DependencyMap`, whose exception is what aborts the run.
+  Cases that worked before therefore keep their result.
+- `upstreamDependencies()` is not used. It gives an interceptor one method per `dependsOnMethods` value, while a
+  pattern or an overloaded name can match several.
 - `TmsListener` remembers the decision made in `intercept` instead of asking the provider again on every result:
   the TestRail rules answer differently once a result has been reported.
-- With an older TestNG on the classpath `upstreamDependencies()` is empty and the filters behave as today.

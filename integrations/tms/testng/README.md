@@ -64,7 +64,9 @@ A data provider that returns no rows produces one `SKIPPED` result, because Test
 
 ## Tests that depend on other tests
 
-The provider can narrow a run to part of the cases. A selected test then keeps the tests it depends on through `dependsOnMethods` or `dependsOnGroups`, directly or transitively. A test kept only for that reason runs, but is not reported. If it fails, TestNG skips the selected test, and that test is reported as `SKIPPED`.
+The provider can narrow a run to part of the cases. When that leaves a selected test without the tests of a `dependsOnMethods` or `dependsOnGroups` value, the listener keeps all the tests it depends on, directly or transitively. A test kept only for that reason runs, but is not reported. If it fails, TestNG skips the selected test, and that test is reported as `SKIPPED`.
+
+When a part of a group stays selected, a test that depends on the group runs with that part.
 
 ## Configuration
 
