@@ -1,0 +1,1 @@
+{"id":"84b95310ca544fb4faf21e6fd42cd47a.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.OverloadedTestMethodsTest.suiteListenerRunsEachOverloadOnce","name":"Regression guard: SuiteListener runs each overload of a test method once","status":"passed","testResultsByEnv":{"ubuntu-26-04":"a4ed7a9c8bc2c38673d03c75c9725e74"}}

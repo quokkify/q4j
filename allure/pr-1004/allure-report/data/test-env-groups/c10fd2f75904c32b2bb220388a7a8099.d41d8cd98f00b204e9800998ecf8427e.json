@@ -1,0 +1,1 @@
+{"id":"c10fd2f75904c32b2bb220388a7a8099.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.partlySelectedGroupIsNotExtended","name":"Regression guard: a test runs with the selected part of the group it depends on","status":"passed","testResultsByEnv":{"ubuntu-26-04":"4357214dd711c38c6c8c8ee0ca1aa9c0"}}

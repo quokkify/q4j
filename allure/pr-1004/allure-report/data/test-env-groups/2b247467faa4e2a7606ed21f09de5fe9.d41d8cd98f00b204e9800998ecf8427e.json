@@ -1,0 +1,1 @@
+{"id":"2b247467faa4e2a7606ed21f09de5fe9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.jira.listeners.BugTrackerListenerTest.dependenciesOfTestsWithBugsAreKept","name":"Regression guard: a test with a bug keeps the tests it depends on","status":"passed","testResultsByEnv":{"ubuntu-26-04":"a0d2c8b41b351634112a2c70cb5b6a7a"}}

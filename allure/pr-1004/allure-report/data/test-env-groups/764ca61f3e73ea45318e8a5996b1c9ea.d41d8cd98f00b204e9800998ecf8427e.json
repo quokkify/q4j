@@ -1,0 +1,1 @@
+{"id":"764ca61f3e73ea45318e8a5996b1c9ea.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.jira.listeners.BugTrackerListenerTest.dependentsOfGroupStayWhileOneOfItsTestsRuns","name":"Regression guard: a bug in one test of a group keeps the tests that depend on the group","status":"passed","testResultsByEnv":{"ubuntu-26-04":"471c1dd6695e3bb89c39d780c3c5018d"}}

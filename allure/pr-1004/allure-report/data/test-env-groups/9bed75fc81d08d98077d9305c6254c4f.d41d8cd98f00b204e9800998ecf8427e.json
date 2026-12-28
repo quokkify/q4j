@@ -1,0 +1,1 @@
+{"id":"9bed75fc81d08d98077d9305c6254c4f.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.test.OverloadedTestMethodsTest.singleGroupListenerRunsEachOverloadOnce","name":"Regression guard: SingleGroupListener runs each overload of a test method once","status":"passed","testResultsByEnv":{"ubuntu-26-04":"0443884308a5fa696f236acc2e8c6856"}}

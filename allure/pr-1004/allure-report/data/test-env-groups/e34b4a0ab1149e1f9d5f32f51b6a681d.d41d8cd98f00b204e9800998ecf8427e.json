@@ -1,0 +1,1 @@
+{"id":"e34b4a0ab1149e1f9d5f32f51b6a681d.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.keepsTransitiveDependencies","name":"Regression guard: a selected test keeps its direct and transitive dependencies","status":"passed","testResultsByEnv":{"ubuntu-26-04":"d6c1cebf22744114d804cf02014738f2"}}

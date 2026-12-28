@@ -1,0 +1,1 @@
+{"id":"9d27d014f9c6e2aee06ca20e73a6820e.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.alwaysRunTestKeepsItsDependencies","name":"Regression guard: an alwaysRun test keeps its dependencies when none of them is selected","status":"passed","testResultsByEnv":{"ubuntu-26-04":"33c94d44720860e569ace5caad8975e1"}}

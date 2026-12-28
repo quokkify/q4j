@@ -1,0 +1,1 @@
+{"id":"d25b08fd7af6d2e8116d76233813f174.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.jira.listeners.BugTrackerListenerTest.dependentsOfGroupAreExcludedWithTheWholeGroup","name":"Regression guard: tests that depend on a group are excluded when all its tests have bugs","status":"passed","testResultsByEnv":{"ubuntu-26-04":"5d6709f1b64b2a61e4e0c0ad206a0287"}}
