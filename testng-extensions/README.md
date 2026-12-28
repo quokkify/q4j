@@ -174,6 +174,6 @@ public class UserTest extends BaseTest {
 | `RetryListener` + `CustomRetryAnalyzer`               | Re-run failed tests up to `RETRY_COUNT` times                                          |
 | `SingleGroupListener`                                 | Run only tests tagged with `TEST_GROUP`                                                |
 | `SuiteListener` / `TestListener` / `StepTestListener` | Lifecycle hooks for suite/test/step events                                             |
-| `CustomCasesInterceptor`                              | Filter test cases before execution                                                     |
+| `CustomCasesInterceptor`                              | Run only the cases listed in `TEST_CASE_IDS` and the tests they cannot run without     |
 | `@TestGroup("name")`                                  | Tag a test method with a group name                                                    |
 | `@Sequential`                                         | Run the annotated test in the `Sequential` block, one test at a time                   |

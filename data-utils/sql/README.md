@@ -119,7 +119,10 @@ public abstract class BaseTest {
 
     @AfterClass(alwaysRun = true)
     public void closeDatabase() {
-        databaseSteps.closeConnection();
+        // runs even when initDatabase did not
+        if (Objects.nonNull(databaseSteps)) {
+            databaseSteps.closeConnection();
+        }
     }
 }
 ```

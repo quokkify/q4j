@@ -69,7 +69,9 @@ public class SingleGroupListener implements IAlterSuiteListener {
 
   private List<XmlInclude> convertMethodsToIncludes(List<Method> methods) {
     return methods.stream()
-        .map(testMethod -> new XmlInclude(testMethod.getName(), Collections.emptyList(), 0))
+        .map(Method::getName)
+        .distinct()
+        .map(methodName -> new XmlInclude(methodName, Collections.emptyList(), 0))
         .collect(Collectors.toList());
   }
 }

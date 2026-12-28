@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -41,10 +42,11 @@ import org.testng.ITestResult;
  * Methods that run repeatedly (data provider rows, {@code invocationCount}) produce one result per case, with the
  * worst status of their invocations, when their test class finishes; the end of the {@code <test>} and of the
  * execution are fallbacks. Invocations are not collected while the run is unavailable.
- * Tests without {@code @TmsLink} are executed but not reported. Reporting errors are logged and never fail the tests.
+ * Tests without {@code @TmsLink} are executed but not reported. A test the provider rejects runs only when a selected
+ * test cannot run without it, and is not reported either. Reporting errors are logged and never fail the tests.
  * The provider is resolved once in {@link #onExecutionStart()}; a {@code TmsConfigurationException} aborts the run.
  *
- * <p>TestNG behaviour this class relies on, proven for TestNG 7.12.0 by {@code TmsListenerTestNgRunTest}
+ * <p>TestNG behaviour this class relies on, proven for TestNG 7.13.0 by {@code TmsListenerTestNgRunTest}
  * (the dedup only for registration through {@code TestNG.addListener}):
  * <ul>
  *     <li>an exception thrown by {@code onExecutionStart} propagates out of {@code TestNG.run()} before any test
@@ -62,6 +64,7 @@ public class TmsListener implements IExecutionListener, ISuiteListener, ITestLis
   private final Supplier<Optional<TestManagementSystem>> resolver;
   private final Supplier<List<TicketSource>> tickets;
   private final InvocationCollector collector = new InvocationCollector();
+  private final Set<ITestNGMethod> unselectedDependencies = ConcurrentHashMap.newKeySet();
   private volatile Optional<TestManagementSystem> system = Optional.empty();
   private volatile boolean started;
   private volatile boolean runAvailable = true;
@@ -109,6 +112,7 @@ public class TmsListener implements IExecutionListener, ISuiteListener, ITestLis
         }
       });
     } finally {
+      unselectedDependencies.clear();
       started = false;
       ACTIVE_INSTANCES.decrementAndGet();
     }
@@ -116,11 +120,22 @@ public class TmsListener implements IExecutionListener, ISuiteListener, ITestLis
 
   @Override
   public List<IMethodInstance> intercept(List<IMethodInstance> methods, ITestContext context) {
-    return system
-        .map(tms -> methods.stream()
-            .filter(method -> shouldRun(tms, TestUtils.getTmsLinks(method.getMethod())))
-            .toList())
-        .orElse(methods);
+    return system.map(tms -> selectWithDependencies(tms, methods)).orElse(methods);
+  }
+
+  private List<IMethodInstance> selectWithDependencies(TestManagementSystem tms, List<IMethodInstance> methods) {
+    List<ITestNGMethod> available = methods.stream().map(IMethodInstance::getMethod).toList();
+    Set<ITestNGMethod> selected = available.stream()
+        .filter(method -> shouldRun(tms, TestUtils.getTmsLinks(method)))
+        .collect(Collectors.toSet());
+    Set<ITestNGMethod> kept = TestUtils.withDependencies(selected, available);
+    List<ITestNGMethod> unselected = kept.stream().filter(method -> !selected.contains(method)).toList();
+    if (!unselected.isEmpty()) {
+      unselectedDependencies.addAll(unselected);
+      LOG.info("Tests that run only because selected tests can not run without them, not reported to '{}': {}", tms.id(),
+          unselected.stream().map(ITestNGMethod::getQualifiedName).sorted().collect(Collectors.joining(", ")));
+    }
+    return methods.stream().filter(method -> kept.contains(method.getMethod())).toList();
   }
 
   @Override
@@ -197,6 +212,9 @@ public class TmsListener implements IExecutionListener, ISuiteListener, ITestLis
   private void reportResult(ITestResult result, TmsStatus status, String comment) {
     system.ifPresent(tms -> {
       ITestNGMethod method = result.getMethod();
+      if (unselectedDependencies.contains(method)) {
+        return;
+      }
       boolean repeated = isRepeated(result);
       if (repeated && !runAvailable) {
         return;

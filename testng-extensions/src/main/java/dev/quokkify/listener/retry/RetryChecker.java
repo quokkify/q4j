@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import dev.quokkify.config.ConfigRegistry;
 import dev.quokkify.config.TestNGExtension;
@@ -78,8 +79,7 @@ public class RetryChecker {
   }
 
   private static List<Class<? extends Throwable>> getExceptionsToRetry(ITestContext context) {
-    Object attribute = context.getAttribute("exceptionsToRetry");
-    if (!(attribute instanceof List<?> exceptionTypes)) {
+    if (Objects.isNull(context) || !(context.getAttribute("exceptionsToRetry") instanceof List<?> exceptionTypes)) {
       return Collections.emptyList();
     }
 
