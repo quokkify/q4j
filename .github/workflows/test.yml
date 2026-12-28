@@ -379,6 +379,7 @@ jobs:
       name: jira-testng
       module: ":integrations:jira:testng"
       slug: integrations-jira-testng
+      run-tests: true
 
   integrations-jira-tms:
     name: jira-tms
