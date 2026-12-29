@@ -108,7 +108,7 @@ services:
 
   postgres:
     profiles: [sql]
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     environment:
       POSTGRES_USER: q4j
       POSTGRES_PASSWORD: q4j
@@ -149,7 +149,7 @@ services:
 
   reportportal-postgres:
     profiles: [reporting]
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     environment:
       POSTGRES_USER: ${REPORTPORTAL_POSTGRES_USER:-rpuser}
       POSTGRES_PASSWORD: ${REPORTPORTAL_POSTGRES_PASSWORD:-rppass}
