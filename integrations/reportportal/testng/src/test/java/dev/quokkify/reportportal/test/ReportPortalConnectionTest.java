@@ -19,6 +19,7 @@ import org.testng.annotations.Test;
 import static dev.quokkify.reportportal.test.ReportPortalTestSupport.API;
 import static dev.quokkify.reportportal.test.ReportPortalTestSupport.bodyOf;
 import static dev.quokkify.reportportal.test.ReportPortalTestSupport.finishAndDeleteLaunch;
+import static dev.quokkify.reportportal.test.ReportPortalTestSupport.launchIdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -64,12 +65,12 @@ public class ReportPortalConnectionTest {
   public void shouldAttachTxtFileToReportPortal() {
     String launchUuid = startTestLaunch();
     try {
-      String logUuid = sendMultipartLog(launchUuid,
+      sendMultipartLog(launchUuid,
           "Integration test: file attachment",
           "Integration test file attachment content.\n".getBytes(StandardCharsets.UTF_8),
           "test-attachment.txt", "text/plain");
 
-      assertAttachmentStored(logUuid, "text/plain");
+      assertAttachmentStored(launchUuid, "text/plain");
     } finally {
       finishAndDeleteLaunch(launchUuid);
     }
@@ -80,11 +81,11 @@ public class ReportPortalConnectionTest {
   public void shouldAttachPngScreenshotToReportPortal() {
     String launchUuid = startTestLaunch();
     try {
-      String logUuid = sendMultipartLog(launchUuid,
+      sendMultipartLog(launchUuid,
           "Integration test: screenshot attachment",
           MINIMAL_PNG, "screenshot.png", "image/png");
 
-      assertAttachmentStored(logUuid, "image/png");
+      assertAttachmentStored(launchUuid, "image/png");
     } finally {
       finishAndDeleteLaunch(launchUuid);
     }
@@ -119,7 +120,7 @@ public class ReportPortalConnectionTest {
     return ReportPortalTestSupport.startLaunch("test-coverage-run");
   }
 
-  private static String sendMultipartLog(String launchUuid, String message,
+  private static void sendMultipartLog(String launchUuid, String message,
       byte[] fileBytes, String fileName, String fileContentType) {
     String jsonPart = new JsonPojo()
         .setField("launchUuid", launchUuid)
@@ -138,21 +139,21 @@ public class ReportPortalConnectionTest {
 
     JsonPojo response = new JsonPojo(bodyOf(
         API.sendMultipartLog(ReportPortalConnectionConfig.PROJECT_NAME, boundary, body.toByteArray())));
-    String logUuid = response.at("/responses/0/id").asText();
-    assertThat(logUuid)
+    assertThat(response.at("/responses/0/id").asText())
         .as("Multipart log response should contain created log ID, got: %s", response.asJson())
         .isNotBlank();
-    return logUuid;
   }
 
-  private static void assertAttachmentStored(String logUuid, String expectedContentType) {
+  private static void assertAttachmentStored(String launchUuid, String expectedContentType) {
+    long launchId = launchIdOf(launchUuid);
     Awaitility.await()
         .atMost(Duration.ofSeconds(30))
         .pollInterval(Duration.ofMillis(500))
         .untilAsserted(() -> {
-          JsonPojo log = new JsonPojo(bodyOf(API.getLog(ReportPortalConnectionConfig.PROJECT_NAME, logUuid)));
-          assertThat(log.at("/binaryContent/contentType").asText())
-              .as("Attachment should be stored for log %s", logUuid)
+          JsonPojo logs =
+              new JsonPojo(bodyOf(API.getLaunchLogs(ReportPortalConnectionConfig.PROJECT_NAME, launchId)));
+          assertThat(logs.at("/content/0/binaryContent/contentType").asText())
+              .as("Attachment should be stored for the log of launch %s", launchUuid)
               .isEqualTo(expectedContentType);
         });
   }

@@ -49,8 +49,8 @@ interface ReportPortalTestApi {
   @Headers("Content-Type: application/json")
   Response sendLog(@Param("project") String project, String body);
 
-  @RequestLine("GET /api/v1/{project}/log/uuid/{logUuid}")
-  Response getLog(@Param("project") String project, @Param("logUuid") String logUuid);
+  @RequestLine("GET /api/v1/{project}/log?filter.eq.launch={launchId}")
+  Response getLaunchLogs(@Param("project") String project, @Param("launchId") long launchId);
 
   @RequestLine("POST /api/v1/{project}/log")
   @Headers("Content-Type: multipart/form-data; boundary={boundary}")

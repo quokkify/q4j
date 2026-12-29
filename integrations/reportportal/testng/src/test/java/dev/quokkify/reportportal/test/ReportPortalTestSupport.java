@@ -76,7 +76,7 @@ final class ReportPortalTestSupport {
     LOG.debug("Deleted test launch {}", launchId);
   }
 
-  private static long launchIdOf(String launchUuid) {
+  static long launchIdOf(String launchUuid) {
     return Awaitility.await("launch %s indexed".formatted(launchUuid))
         .atMost(CLEANUP_TIMEOUT)
         .pollInterval(CLEANUP_POLL_INTERVAL)
