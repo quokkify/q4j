@@ -43,6 +43,19 @@
       ],
       "datasourceTemplate": "docker",
       "packageNameTemplate": "curlimages/curl"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the WebKitGTK browser image current",
+      "managerFilePatterns": [
+        "/^tools\\/environment\\/scripts\\/infra\\/modules\\/selenium\\/run_selenium_grid\\.sh$/"
+      ],
+      "matchStrings": [
+        "ghcr\\.io/quokkify/selenium-webkitgtk@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "packageNameTemplate": "ghcr.io/quokkify/selenium-webkitgtk",
+      "currentValueTemplate": "stable"
     }
   ],
   "packageRules": [

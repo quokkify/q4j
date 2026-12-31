@@ -8,3 +8,17 @@ dependencies {
 
     api "org.assertj:assertj-core"
 }
+
+tasks.named("test", Test) {
+    exclude("**/UiGridWebKitTest.class")
+}
+
+tasks.register("webKitGridTest", Test) {
+    description = "Runs the opt-in WebKitGTK tests, needs a grid started with GRID_WEBKITGTK_ENABLE=true"
+    group = "verification"
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter {
+        includeTestsMatching("dev.quokkify.test.UiGridWebKitTest")
+    }
+}
