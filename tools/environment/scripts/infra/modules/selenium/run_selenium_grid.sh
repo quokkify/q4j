@@ -22,11 +22,37 @@ fi
 project_name="${COMPOSE_PROJECT_NAME:-docker}"
 selenium_network="${project_name}_default"
 
+webkitgtk_enabled="${GRID_WEBKITGTK_ENABLE:-false}"
+if [[ "$webkitgtk_enabled" != "true" && "$webkitgtk_enabled" != "false" ]]; then
+  echo "[selenium-grid] GRID_WEBKITGTK_ENABLE must be true or false, got: ${webkitgtk_enabled}" >&2
+  exit 1
+fi
+# Digest only: Selenium Grid reads the tag in "image:tag@digest" as a part of the name and does not find the image.
+webkitgtk_image="ghcr.io/quokkify/selenium-webkitgtk@sha256:e1de8ca8313cbb8e9c5037f5a3d0097eb17e401c35c212daa92ebec1430637cd"
+# Grid advertises se:downloadsEnabled only for the browsers it knows, and requests that ask for it skip other slots.
+webkitgtk_capabilities='"{\"browserName\":\"safari\",\"se:downloadsEnabled\":true,\"hostConfig\":{\"extraHosts\":[\"host.docker.internal:host-gateway\"],\"NetworkMode\":\"__NETWORK__\"}}"'
+
+add_optional_browsers() {
+  if [[ "$webkitgtk_enabled" == "true" ]]; then
+    GRID_CONFIG_ENTRY="\"${webkitgtk_image}\", ${webkitgtk_capabilities}" \
+      awk '/^configs = / && sub(/\][[:space:]]*$/, "") { $0 = $0 ", " ENVIRON["GRID_CONFIG_ENTRY"] "]"; added = 1 }
+        { print }
+        END { if (!added) { print "[selenium-grid] no one-line configs array in " FILENAME > "/dev/stderr"; exit 1 } }' "$1"
+  else
+    cat "$1"
+  fi
+}
+
 render_config() {
   local src="$1"
   local dst="$2"
-  sed -e "s/__NETWORK__/${selenium_network}/g" "$src" > "$dst"
+  add_optional_browsers "$src" | sed -e "s/__NETWORK__/${selenium_network}/g" > "$dst"
 }
+
+if [[ "$webkitgtk_enabled" == "true" ]]; then
+  echo "[selenium-grid] pulling browser image: ${webkitgtk_image}"
+  docker pull --quiet "$webkitgtk_image"
+fi
 
 if [[ "${CI:-}" == "true" ]]; then
   SELENIUM_GRID_MOUNT="selenium-grid-config-${project_name}"
@@ -115,6 +141,14 @@ HEALTHCHECK_URL="$(get_hub_url "localhost")"
 STATUS_URL="${HEALTHCHECK_URL}/status"
 CI_CONTAINER_STATUS_URL="http://localhost:4444/wd/hub/status"
 
+# The hub may still report the node that compose replaced a moment ago, and that node has no WebKitGTK slots.
+grid_is_ready() {
+  local status
+  status="$(tr -d '\n ' <<<"$1")"
+  [[ "$status" == *'"ready":true'* ]] || return 1
+  [[ "$webkitgtk_enabled" != "true" || "$status" == *'"browserName":"safari"'* ]]
+}
+
 wait_interval_in_seconds=1
 max_wait_time_in_seconds=60
 end_time=$((SECONDS + max_wait_time_in_seconds))
@@ -132,7 +166,7 @@ while [ $SECONDS -lt $end_time ]; do
   else
     response="$(curl -sL "$STATUS_URL" || true)"
   fi
-  if echo "$response" | tr -d '\n ' | grep -q '"ready":true'; then
+  if grid_is_ready "$response"; then
     echo "[selenium-grid] ready"
     break
   else

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Test::webkit</title>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        background: #abcdef;
+      }
+      #menu ul {
+        display: none;
+      }
+      #menu:hover ul {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WebKit</h1>
+
+    <label>Name <input id="name" /></label>
+    <select id="plan">
+      <option value="free">Free</option>
+      <option value="pro">Pro</option>
+    </select>
+    <button id="greet">Greet</button>
+    <p id="greeting"></p>
+
+    <div id="menu">
+      Menu
+      <ul>
+        <li>Hidden item</li>
+      </ul>
+    </div>
+
+    <button id="ask">Ask</button>
+    <p id="answer"></p>
+
+    <input id="file" type="file" />
+    <p id="file-content"></p>
+
+    <a id="tab" href="/uploads/" target="_blank">Open in a new tab</a>
+    <a id="slow" href="files/slow.txt">Slow download</a>
+
+    <script>
+      const byId = (id) => document.getElementById(id);
+      byId("greet").onclick = () =>
+        setTimeout(() => {
+          byId("greeting").textContent =
+            `Hello, ${byId("name").value} (${byId("plan").value})`;
+        }, 700);
+      byId("ask").onclick = () => {
+        byId("answer").textContent = confirm("Continue?") ? "yes" : "no";
+      };
+      byId("file").onchange = async ({ target }) => {
+        const [file] = target.files;
+        byId("file-content").textContent = `${file.name}: ${await file.text()}`;
+      };
+    </script>
+  </body>
+</html>
