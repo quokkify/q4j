@@ -20,4 +20,4 @@ module: allure
 project_name: Q4J
 toolkit_version: v5.3.0
 allure_pages_publisher: plugin
-allure_pages_keep: 0
+allure_pages_keep: 50
