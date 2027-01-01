@@ -1,0 +1,1 @@
+{"id":"98e0929b30960ab75c6b78ac09eb6fe5.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.testWithOnlyIssueLinkRuns","name":"Regression guard: a test with only an @Issue link runs while TestRail is disabled","status":"passed","testResultsByEnv":{"ubuntu-26-04":"9c551b35418b50ebb80ce19f90a268ed"}}

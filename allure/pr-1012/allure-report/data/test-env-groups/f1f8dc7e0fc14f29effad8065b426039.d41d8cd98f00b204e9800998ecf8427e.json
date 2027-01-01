@@ -1,0 +1,1 @@
+{"id":"f1f8dc7e0fc14f29effad8065b426039.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.ignoredMissingDependenciesAreNotKept","name":"A test that ignores missing dependencies runs without them","status":"passed","testResultsByEnv":{"ubuntu-26-04":"918cdfc7c0f1269ad5781073be1d02cf"}}

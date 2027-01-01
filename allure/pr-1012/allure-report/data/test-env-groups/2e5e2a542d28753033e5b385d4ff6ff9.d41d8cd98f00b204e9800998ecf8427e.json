@@ -1,0 +1,1 @@
+{"id":"2e5e2a542d28753033e5b385d4ff6ff9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.testLinkedToTwoCasesRuns","name":"Regression guard: a test linked to two cases runs and both case links are renamed","status":"passed","testResultsByEnv":{"ubuntu-26-04":"7fe1eaf650dd223cc0cb8d65019332c6"}}

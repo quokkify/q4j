@@ -1,0 +1,1 @@
+{"id":"e7a7b629d3b4925524cf691a6aece8b3.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.unavailableTestRailKeepsFailureReason","name":"Regression guard: unavailable TestRail data does not hide the failure reason","status":"passed","testResultsByEnv":{"ubuntu-26-04":"b11f54891be7ed2d675612bbf782ca65"}}

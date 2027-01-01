@@ -1,0 +1,1 @@
+{"id":"11a674c40cae765c0f438ec573099d59.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.notConfiguredTestRailDoesNotAbortRun","name":"Regression guard: a TestRail client that can not be created does not abort the run","status":"passed","testResultsByEnv":{"ubuntu-26-04":"c760bf80b324facaade440900d1b1b01"}}

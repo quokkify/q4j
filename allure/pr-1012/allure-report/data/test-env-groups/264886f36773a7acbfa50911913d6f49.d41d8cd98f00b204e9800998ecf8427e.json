@@ -1,0 +1,1 @@
+{"id":"264886f36773a7acbfa50911913d6f49.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.keepsAllMethodsNamedByOneDependency","name":"Regression guard: a test keeps every method that its dependsOnMethods value names","status":"passed","testResultsByEnv":{"ubuntu-26-04":"c1fb6eb2d6ee4a6efde399219ed6896f"}}

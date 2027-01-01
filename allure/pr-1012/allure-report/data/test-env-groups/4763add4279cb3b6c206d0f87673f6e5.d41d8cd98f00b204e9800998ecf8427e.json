@@ -1,0 +1,1 @@
+{"id":"4763add4279cb3b6c206d0f87673f6e5.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.testWithoutTmsLinkRuns","name":"Regression guard: a test without @TmsLink runs while TestRail is enabled","status":"passed","testResultsByEnv":{"ubuntu-26-04":"b0aed5579911c6a36300ddf5e1ea2cbd"}}

@@ -1,0 +1,1 @@
+{"id":"132c9e3b7b681583917d48939aea67e3.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.paddedCaseLinkIsRenamed","name":"A case link is renamed when the @TmsLink value has surrounding spaces","status":"passed","testResultsByEnv":{"ubuntu-26-04":"0f5de5a95835307db6207c850b51f486"}}

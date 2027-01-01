@@ -1,0 +1,1 @@
+{"id":"60aea03a42fd405b168dd3655140ed4d.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.listener.extension.CustomCasesInterceptorDependenciesTest.dependencyCycleTerminates","name":"Tests whose groups depend on each other do not hang the filter","status":"passed","testResultsByEnv":{"ubuntu-26-04":"59cde3c9fc205d55bbebff3d31ceb61f"}}

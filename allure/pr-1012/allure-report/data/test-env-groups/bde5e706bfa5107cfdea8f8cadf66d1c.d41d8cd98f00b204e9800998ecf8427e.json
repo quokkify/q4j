@@ -1,0 +1,1 @@
+{"id":"bde5e706bfa5107cfdea8f8cadf66d1c.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.missingTmsPatternDoesNotFailTest","name":"Regression guard: a missing allure.link.tms.pattern does not fail the test with an NPE","status":"passed","testResultsByEnv":{"ubuntu-26-04":"e4255f9ebdc4a1e4ca2a0a480e89d6e3"}}

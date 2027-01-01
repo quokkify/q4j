@@ -1,0 +1,1 @@
+{"id":"e483b706e513821461837fd4a21dd153.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.notIntCaseIdKeepsFailureReason","name":"Regression guard: a case id that is not an int does not hide the failure reason","status":"passed","testResultsByEnv":{"ubuntu-26-04":"22ca0cf7c790a948ca363db88fa10daf"}}

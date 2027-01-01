@@ -1,0 +1,1 @@
+{"id":"10030d769f7ca17c5d6cb29d5fa020cf.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.testrail.listeners.AllureListenersTestNgRunTest.caseOutsideRunKeepsFailureReason","name":"Regression guard: a case outside the TestRail run does not hide the failure reason","status":"passed","testResultsByEnv":{"ubuntu-26-04":"b305bf574993a4e2838f87ceee29c98a"}}
