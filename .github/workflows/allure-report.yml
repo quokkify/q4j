@@ -50,4 +50,4 @@ jobs:
       pr-number: ${{ needs.report.outputs.pr-number }}
       pages-destination-directory: ${{ format('allure/pr-{0}', needs.report.outputs.pr-number) }}
       publisher: plugin
-      keep: 50
+      keep: 30
