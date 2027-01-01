@@ -148,6 +148,7 @@ rest-assured-http-client-apache5 = { module = "io.rest-assured:http-client-apach
 httpcore4 = { module = "org.apache.httpcomponents:httpcore", version.ref = "httpcore4" }
 # Selenide
 selenide = { module = "com.codeborne:selenide", version.ref = "selenide" }
+selenide-appium = { module = "com.codeborne:selenide-appium", version.ref = "selenide" }
 selenide-grid = { module = "com.codeborne:selenide-grid", version.ref = "selenide" }
 selenide-proxy = { module = "com.codeborne:selenide-proxy", version.ref = "selenide" }
 # OpenFeign
